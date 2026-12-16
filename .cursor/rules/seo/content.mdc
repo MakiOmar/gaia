@@ -1,0 +1,39 @@
+---
+description: SEO content and blog writing — intent, E-E-A-T, links, metadata, freshness
+globs: **/blog/**,**/posts/**,**/articles/**,**/content/blog/**,**/content/posts/**,**/*.mdx
+alwaysApply: false
+---
+
+# SEO content and blog
+
+Marketing posts and landings only — not READMEs, ADRs, or changelog docs (`seo/core.mdc` for technical SEO).
+
+## Before writing
+1. One primary topic and search intent (informational, commercial, transactional, navigational); match page type to intent.
+2. One primary keyword plus a few related terms; cover the SERP gap with original insight, examples, or data.
+3. Audience and one desired next step; follow project brand/voice docs when present.
+
+## Page shape
+- Title/H1 promise a clear outcome with the primary keyword (no clickbait mismatch).
+- Intro answers in the first 2–3 sentences; short-answer box for question topics; TOC with `#` anchors above ~1,000 words.
+- Body: h2 per idea, h3 for sub-points, short paragraphs, lists/tables when clarifying; conclusion + one specific CTA.
+- Visible author, published date, and last-updated date.
+
+## Quality (E-E-A-T)
+- Show real experience (examples, screenshots, benchmarks, sourced numbers). Never invent data, quotes, clients, or results.
+- Soften or remove claims you cannot defend; expert-review technical posts.
+- No thin, duplicated, or mass-produced pages — including scaled low-value AI content. AI help is fine when the result is accurate, original, and useful.
+
+## Keywords and links
+- People first: primary keyword naturally in title, h1, opening, a couple of h2s, slug, and description — never stuffing.
+- Non-English: write natively on its own URL; connect with `hreflang` (`seo/core.mdc`).
+- 3–6 contextual internal links plus links into the new post from existing pages; 1–3 authoritative external citations; topic clusters around a pillar. Paid/UGC/untrusted links use the rel rules in `seo/core.mdc`.
+
+## Media and metadata
+- Prefer original figures; every image has descriptive name, `alt`, dimensions; transcript/summary for video.
+- Title ~50–60 Latin display chars (pixel width for CJK), description ~120–160, slug 3–6 words; canonical; OG 1200×630; `BlogPosting` + `BreadcrumbList` (`seo/structured-data.mdc`).
+- Keep categories/tags lean; empty or single-post tag pages stay crawlable `noindex` and out of the sitemap (not robots.txt alone).
+
+## Freshness
+- Refresh high-value posts every 6–12 months; change dates only for real updates; 301 merge overlaps.
+- Track Search Console queries/CTR and improve titles/intros when CTR is weak.

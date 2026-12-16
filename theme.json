@@ -1,0 +1,165 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "820px",
+      "wideSize": "1400px"
+    },
+    "useRootPaddingAwareAlignments": true,
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        {
+          "slug": "bg",
+          "name": "Background",
+          "color": "#f9f8f5"
+        },
+        {
+          "slug": "ink",
+          "name": "Ink",
+          "color": "#201c32"
+        },
+        {
+          "slug": "muted",
+          "name": "Muted text",
+          "color": "#514d58"
+        },
+        {
+          "slug": "accent-deep",
+          "name": "Accent deep",
+          "color": "#312547"
+        },
+        {
+          "slug": "accent-purple",
+          "name": "Accent purple",
+          "color": "#793365"
+        },
+        {
+          "slug": "accent-magenta",
+          "name": "Accent magenta",
+          "color": "#b72d88"
+        },
+        {
+          "slug": "card",
+          "name": "Card fill",
+          "color": "#ece8f1"
+        },
+        {
+          "slug": "border",
+          "name": "Border",
+          "color": "#d9d6d1"
+        },
+        {
+          "slug": "on-dark",
+          "name": "On dark",
+          "color": "#ffffff"
+        }
+      ],
+      "custom": true,
+      "customDuotone": false,
+      "defaultGradients": false
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "slug": "body",
+          "name": "Inter",
+          "fontFamily": "Inter, Arial, sans-serif"
+        }
+      ],
+      "fontSizes": [
+        {
+          "slug": "small",
+          "name": "Small",
+          "size": "12.48px"
+        },
+        {
+          "slug": "body",
+          "name": "Body",
+          "size": "16px"
+        },
+        {
+          "slug": "lead",
+          "name": "Lead",
+          "size": "20px"
+        },
+        {
+          "slug": "heading-3",
+          "name": "Heading 3",
+          "size": "1.34rem"
+        },
+        {
+          "slug": "heading-2",
+          "name": "Heading 2",
+          "size": "clamp(32px, 3.5vw, 55px)"
+        },
+        {
+          "slug": "heading-1",
+          "name": "Heading 1",
+          "size": "clamp(56px, 6.5vw, 102px)"
+        }
+      ],
+      "fluid": true,
+      "lineHeight": true,
+      "letterSpacing": true
+    },
+    "spacing": {
+      "spacingSizes": [
+        {
+          "slug": "sm",
+          "name": "sm",
+          "size": "18px"
+        },
+        {
+          "slug": "md",
+          "name": "md",
+          "size": "24px"
+        },
+        {
+          "slug": "lg",
+          "name": "lg",
+          "size": "32px"
+        },
+        {
+          "slug": "xl",
+          "name": "xl",
+          "size": "46px"
+        }
+      ],
+      "units": [
+        "px",
+        "rem",
+        "vw",
+        "%"
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var:preset|color|bg",
+      "text": "var:preset|color|ink"
+    },
+    "typography": {
+      "fontFamily": "var:preset|font-family|body",
+      "fontSize": "var:preset|font-size|body",
+      "lineHeight": "1.55"
+    },
+    "spacing": {
+      "blockGap": "24px"
+    },
+    "elements": {
+      "link": {
+        "color": {
+          "text": "var:preset|color|ink"
+        }
+      },
+      "heading": {
+        "typography": {
+          "letterSpacing": "-0.045em"
+        }
+      }
+    }
+  }
+}

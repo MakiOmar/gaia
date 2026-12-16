@@ -1,0 +1,49 @@
+# WordPress coding standards for the GGAIA theme.
+# Copy this file to .github/workflows/phpcs.yml in the repository root to enable it.
+name: Theme checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      # No composer, no WordPress, no database: the suite is plain PHP and stubs.
+      - name: Run the unit tests
+        run: php wp-content/themes/ggaia-2027/tests/run.php
+
+  phpcs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer, cs2pr
+
+      - name: Install PHPCS and the WordPress standards
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction \
+            squizlabs/php_codesniffer:^3.10 \
+            wp-coding-standards/wpcs:^3.1 \
+            dealerdirect/phpcodesniffer-composer-installer:^1.0
+          echo "$HOME/.composer/vendor/bin" >> "$GITHUB_PATH"
+
+      - name: Show the installed standards
+        run: phpcs -i
+
+      - name: Run PHPCS on the theme
+        run: phpcs -q --report=checkstyle --report-file=phpcs.xml wp-content/themes/ggaia-2027 | cs2pr

@@ -1,0 +1,298 @@
+/*
+ * Components: header and submenu, breadcrumb, banner, rows, catalog, cards,
+ * winners index, rubric, prices, perks, voices, forms, footer directory.
+ * Port of the static design's pages.css plus the component half of style.css,
+ * keeping the design's class names so the markup can be diffed against it.
+ */
+
+[hidden]{display:none!important}
+
+/* Form controls: inherit the document type, never the browser default. */
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;font-weight:650}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:var(--focus-width) solid var(--color-focus-soft);outline-offset:3px}
+
+/* Skip link: off-screen until focused. */
+.skip{position:absolute;top:-120px}
+.skip:focus{top:0;background:var(--color-on-dark);z-index:9;padding:12px 16px;border-radius:0 0 var(--radius-md) 0}
+
+/* Header and navigation */
+header{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:23px;border-bottom:1px solid var(--color-border)}
+header img{width:var(--size-logo);display:block;height:auto}
+#menu{display:flex;gap:clamp(8px,1.5vw,26px);font-size:15px;width:auto;flex-wrap:wrap;row-gap:8px;align-items:center}
+#menu ul{list-style:none;margin:0;padding:0}
+.group{position:relative;display:flex;align-items:center}
+.group>a{text-decoration:none;font-weight:600}
+.group>a:hover{color:#80366d;text-decoration:underline}
+.expand{padding:5px 4px 10px;font-size:17px}
+.submenu{position:absolute;top:100%;left:-14px;background:var(--color-on-dark);padding:10px;min-width:200px;border:1px solid #ded8df;box-shadow:var(--shadow-submenu);border-radius:7px}
+.submenu a{display:block;padding:9px 12px;font-size:14px;text-decoration:none;font-weight:600}
+.submenu a:hover{background:#f6f2f7}
+#toggle{display:none}
+.primary:hover{background:#733767}
+nav a:hover,.routes a:hover{text-decoration:underline;color:#80366d}
+
+/* Breadcrumb and page banner */
+.trail{font-size:13px;color:#675b70;padding-top:24px;overflow-wrap:anywhere}
+.trail a{margin-right:5px}
+.banner{display:grid;grid-template-columns:1.65fr 1fr;gap:6%;align-items:center;padding:42px 0 52px}
+.banner h1{font-size:clamp(44px,5.1vw,77px);overflow-wrap:anywhere}
+.banner p{font-size:clamp(17px,1.6vw,21px);max-width:650px;color:var(--color-muted);margin:0}
+.weave{width:100%;height:auto;display:block;background:radial-gradient(ellipse at 85% 15%,#803869,transparent 70%),linear-gradient(115deg,#18192e,#402a6b);border-radius:var(--radius-lg);overflow:hidden}
+
+/* Label/value rows and two-column splits */
+.row,.split{display:grid;grid-template-columns:1fr 1.55fr;gap:6%;align-items:start}
+.row{border-top:1px solid #dad7df;padding:28px 0;font-size:18px}
+.row h3{font-size:25px;margin:0}
+.row>div,.split p{color:var(--color-muted);max-width:700px}
+.split>*{min-width:0}
+
+/* Category catalog */
+.category{display:flex;gap:4%;border-top:1px solid var(--color-border-strong);padding:27px 0;align-items:baseline;text-decoration:none}
+.category b,.category i{color:var(--color-accent-purple);font-style:normal;font-size:21px}
+.category i{margin-left:auto}
+.category strong{display:block;font-size:clamp(22px,2vw,30px);letter-spacing:-.035em;line-height:1.22;margin-bottom:7px}
+.category:hover strong,.batch h2 a:hover{color:var(--color-accent-purple);text-decoration:underline}
+.catalog h2:not(:first-child),.batch{margin-top:45px}
+.batch h2 a{text-decoration:none}
+.batch .decision{margin:12px 0}
+.winner span{display:block;font-size:13px;color:var(--color-accent-purple);margin-top:12px}
+.winner span:empty{display:none}
+
+/* Winners index: pills, search, count */
+.years,.tools,.legal{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.years{margin-bottom:30px}
+.years a{font-weight:600;border:1px solid #d1c9d4;border-radius:var(--radius-pill);padding:8px 19px;text-decoration:none}
+.years .selected,.years a:hover{background:var(--color-accent-deep);color:var(--color-on-dark)}
+.tools{align-items:end}
+.tools label:first-child{flex:1;min-width:min(100%,260px)}
+.tools output{padding:14px 0;margin:0}
+
+/* Forms */
+.tools label,form label,.batch~label,#question{display:block;font-weight:600}
+form label{margin-bottom:17px}
+form input,form select,textarea,.tools input,.tools select,#question{display:block;margin:7px 0 0;padding:13px;background:var(--color-on-dark);border:1px solid #bfb6c5;border-radius:var(--radius-md);width:100%;font-weight:400;min-width:0}
+textarea{resize:vertical}
+form section{padding:42px 0;border-top:1px solid var(--color-border-strong)}
+form h2{font-size:clamp(28px,3vw,43px)}
+label:has([aria-invalid=true])+output{color:#ac174b;font-weight:700}
+select{font:inherit;padding:9px 32px 9px 12px;appearance:none;background:var(--color-on-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23312547' stroke-width='1.7' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center}
+
+/* Context and notes */
+.context,.note{max-width:47rem;color:var(--color-muted)}
+.context{font-size:1.125rem;margin:0 0 26px}
+.note{margin:22px 0 0}
+
+/* Route chooser (details/summary cards) */
+.routes{align-items:start}
+.routes dl{margin:0 0 22px}
+.routes dt{font-weight:700;font-size:1.1rem;margin-top:14px}
+.routes dd{margin:4px 0;color:#50495c}
+.routes a{font-weight:600}
+.routes dt a{font-weight:bold}
+.routes details{padding:0;background:#f0edf5;border:1px solid #ddd6e5;border-radius:6px;overflow:hidden}
+.route-choice,.score-view{color:var(--color-on-dark);background:radial-gradient(ellipse at 92% 0,#46224f,#211943 57%,#17132f)}
+.route-choice{padding:25px;display:flex;align-items:center;gap:18px;list-style:none}
+.route-choice::-webkit-details-marker{display:none}
+.route-choice:focus-visible{outline:3px solid #ffb7df;outline-offset:-5px}
+.route-choice svg{color:#ffa9db;width:38px;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
+.route-choice span{font-size:.98rem;font-weight:400;color:#e0d6eb;line-height:1.4}
+.route-choice strong{display:block;font-size:clamp(1.25rem,1.9vw,1.55rem);letter-spacing:-.025em;color:var(--color-on-dark);margin-bottom:2px}
+.toggle-symbol{position:relative;display:block;width:32px;height:32px;flex:none;margin-left:auto;border:1px solid #a78ba9;border-radius:50%}
+.toggle-symbol::before,.toggle-symbol::after{position:absolute;content:"";width:12px;height:2px;background:var(--color-on-dark);inset:0;margin:auto}
+.toggle-symbol::after{transform:rotate(90deg)}
+details[open] .toggle-symbol::after{content:none}
+.route-choice:hover .toggle-symbol{background-color:#9c416f}
+.routes details>p,.routes dl{margin:20px 25px}
+.routes details>a{display:inline-block;margin:0 25px 24px}
+
+/* Rubric: weighted rows plus the score panel */
+.score-layout{display:grid;grid-template-columns:minmax(335px,.8fr) 1.28fr;align-items:start;gap:clamp(24px,3vw,54px)}
+.score-view{align-self:start;padding:clamp(20px,2.3vw,36px);border-radius:6px}
+.score-view h3{font-size:clamp(1.65rem,2.35vw,2.25rem);margin-bottom:22px;line-height:1.1;letter-spacing:-.04em}
+.weight-bar{margin:16px 0;display:flex;gap:3px;height:12px;border-radius:4px;overflow:hidden}
+.weight-bar span,.key-weights a::before{background-color:var(--chip)}
+.key-weights{list-style:none;padding:0;margin:0}
+.key-weights li+li{border-top:1px solid #d8c6f038}
+.key-weights a{display:flex;align-items:center;gap:10px;padding:14px 0;line-height:1.35;text-decoration:none}
+.key-weights a::before{content:"";width:10px;height:10px;flex:none;border-radius:50%}
+.key-weights a:hover,.key-weights a[aria-current]{color:var(--chip);text-decoration:underline}
+.key-weights a:focus-visible{outline-color:var(--color-on-dark);outline-offset:1px}
+.key-weights strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.rubric>div{border-top:1px solid #d6d0dc;display:grid;grid-template-columns:12% 30% 1fr;gap:16px;padding:20px 0;align-items:baseline}
+@media(max-width:760px){
+  .rubric>div{grid-template-columns:3.75rem 1fr;gap:8px 14px}
+  .rubric p{grid-column:2}
+  .rubric strong{font-size:1.42rem}
+  .rubric h3{font-size:1.15rem}
+  nav{gap:12px;font-size:.875rem}
+}
+
+.rubric strong{font-size:1.65rem;line-height:1.1;letter-spacing:-.04em;color:var(--color-accent-purple);font-variant-numeric:tabular-nums}
+.rubric h3,.prepare h3{font-size:1.34rem;line-height:1.2;letter-spacing:-.025em;margin:0}
+.rubric p{margin:0;color:var(--color-muted)}
+.rubric>div{position:relative;grid-template-columns:1fr;gap:5px;padding:13px 12px;border-top:1px solid #ddd5e3;scroll-margin-top:40px}
+.rubric>div:first-child{border-top:0}
+.rubric>div:target{border-color:transparent;border-radius:var(--radius-sm);background:#efe5ef;box-shadow:inset 3px 0 #a3407d}
+.rubric>div:focus{outline:none}
+.rubric>div>strong{display:none}
+.rubric h3{font-size:1.19rem}
+.rubric p{grid-column:auto}
+
+/* Prices and fee card */
+.prices{padding:clamp(18px,2.5vw,32px);border-radius:8px;background:linear-gradient(135deg,#241f38,#422957);color:var(--color-on-dark)}
+.prices dl{margin:17px 0}
+.prices dl div{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff38;padding:10px 0}
+.prices dd{margin:0;color:#ffcbe7;font-size:21px;font-weight:700}
+.prices a{color:var(--color-on-dark);font-weight:600}
+.prices p{font-size:15px;color:#ede5f5}
+.rewards ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));padding:0;list-style:none;gap:18px;margin:30px 0}
+.rewards li{border-top:2px solid #a27196;padding:16px 6px 4px 0;font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.02em}
+
+/* Winner benefits */
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:32px 0 24px}
+.perks>div{border-top:2px solid #986283;padding-top:21px}
+.perks h3{font-size:24px}
+.perks ul{list-style:none;padding:0;margin:0}
+.perks li{margin:11px 0}
+.perks li:before{content:'\2713';margin-right:10px;color:#813560}
+.included{padding:19px 24px;color:var(--color-on-dark);background:#302547;border-radius:6px;font-weight:600}
+
+/* Voices */
+.voices-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.voice{background:var(--color-on-dark);border:1px solid #e0dce4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.voice>div{padding:20px;display:flex;flex-direction:column;flex:1}
+.voice h3{font-size:23px;line-height:1.15;margin-bottom:7px}
+.voice .kicker{margin-bottom:10px}
+.voice h3+p{font-size:14px;color:#665d6e}
+.voice blockquote{margin:0 0 22px;font-size:17px;line-height:1.45}
+.voice>div>a,.winner .listen a{color:#743562;font-weight:bold;font-size:15px;margin-top:auto}
+.winner .listen{margin:12px 0}
+.still{display:grid;position:relative;aspect-ratio:16/9;place-items:center;background:linear-gradient(130deg,#241b39,#643063);text-decoration:none;color:var(--color-on-dark)}
+.still img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.still strong{position:absolute;left:5%;top:0;color:#ffc4e7;font:100px/1 Georgia}
+.still b{font-size:32px;letter-spacing:-.04em}
+.still span{background:#231934de;border:1px solid #fff9;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;position:absolute;left:13px;bottom:12px;padding-left:2px}
+.still:hover span{background:#863364}
+
+/* Hero graphic (front page only; markup and script land in phase 5) */
+.feature{position:relative;display:grid;min-height:420px;isolation:isolate;background:radial-gradient(ellipse at 78% 12%,#46224f 0%,#201744 38%,#12112c 82%);color:#fff;border-radius:6px;overflow:hidden}
+.orbit-view{min-width:0;position:relative;min-height:100%;background:radial-gradient(ellipse at 68% 72%,#29276466,transparent 64%)}
+#motion[hidden]{display:none}
+#orb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edition-label{position:absolute;left:6%;bottom:6%;display:flex;align-items:start;flex-direction:column;gap:.3rem;text-shadow:0 1px 14px #15102b85}
+.edition-label strong{font-size:clamp(2.65rem,4.4vw,4.4rem);font-weight:600;line-height:.98;letter-spacing:-.065em}
+.edition-label span,.overline{font-size:.8rem;letter-spacing:.155em;font-weight:650;text-transform:uppercase;color:#ffd2ed}
+#motion{position:absolute;right:5%;bottom:6%;display:grid;place-items:center;background:#18122f88;color:var(--color-on-dark);cursor:pointer;border:1px solid #ddd1f180;width:40px;height:40px;border-radius:50%}
+#motion:hover{background:#51396d}
+#motion svg{fill:currentColor;width:18px;height:18px}
+#motion .play-mark,#motion.still .pause-mark{display:none}
+#motion.still .play-mark{display:block}
+.feature :focus-visible{outline:2px solid #ffc1ea;outline-offset:4px}
+
+/* Footer directory */
+footer{display:block;padding-block:42px}
+.directory{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.directory b{font-size:16px}
+.directory a{display:block;margin-top:9px;text-decoration:none;font-size:14px}
+.directory a:hover{text-decoration:underline}
+.legal{margin-top:38px;border-top:1px solid #dad4dd;padding-top:20px}
+.legal span{margin-right:auto}
+
+/* Media queries, in the design's order */
+@media(max-width:1100px){
+  .voices-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1060px){
+  header{flex-wrap:wrap;gap:10px}
+  header img{width:148px}
+  #toggle{display:block;margin-left:auto}
+  #menu{display:none;width:100%;order:5}
+  #menu.visible{display:block}
+  .group{justify-content:space-between;flex-wrap:wrap;border-top:1px solid #dad7de;padding:5px 0}
+  .expand{width:44px}
+  .submenu{position:static;width:100%;box-shadow:none}
+  .group>a{flex:1;padding:9px 0}
+  .directory{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:940px) and (min-width:721px){
+  .feature{min-height:360px}
+}
+@media(max-width:920px){
+  .score-layout{grid-template-columns:1fr}
+  .route-choice{padding:20px 16px;gap:12px}
+  .route-choice svg{width:30px}
+}
+@media(max-width:740px){
+  .fields,.prompt,.review dl{grid-template-columns:1fr}
+}
+@media(max-width:730px){
+  .perks{grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:720px){
+  .banner,.row,.split{display:block}
+  .banner{padding:32px 0}
+  .weave{display:none}
+  .row h3{margin-bottom:12px}
+  .row{font-size:16px}
+  .split>div+div,.split form{margin-top:24px}
+  .directory{grid-template-columns:repeat(2,1fr)}
+  header .primary{font-size:13px;padding:10px}
+  header img{width:clamp(102px,30vw,145px)}
+  #toggle{font-size:14px;padding:6px 0}
+  header{gap:6px}
+  .years a{font-size:14px;padding:7px 11px}
+  .years{gap:6px}
+  .actions.end{gap:16px}
+  .banner h1{font-size:clamp(35px,9.7vw,48px)}
+  .legal span{width:100%}
+  .under{overflow-wrap:anywhere}
+  .feature{min-height:0}
+  .orbit-view{aspect-ratio:1.24;max-height:460px}
+  .edition-label strong{font-size:clamp(2.1rem,10vw,3.5rem)}
+  .edition-label span{font-size:.75rem}
+}
+@media(max-width:630px){
+  .voices-list{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  nav{gap:10px 15px;justify-content:start}
+}
+@media(max-width:590px){
+  .rewards ul{gap:0}
+  .rewards li{border-top:1px solid #ded5df;padding:13px 0;font-size:17px}
+}
+@media(max-width:450px){
+  .route-choice span{font-size:.9rem}
+  .route-choice strong{font-size:1.12rem}
+  .toggle-symbol{width:27px;height:27px}
+  .key-weights a{font-size:.94rem}
+  .routes details>p,.routes dl{margin-inline:18px}
+  .routes details>a{margin-inline:18px}
+}
+@media(max-width:420px){
+  .route-choice strong{font-size:1.12rem}
+  #motion{width:36px;height:36px}
+  .orbit-view{aspect-ratio:1.1}
+}
+@media(max-width:410px){
+  nav{column-gap:17px}
+}
+@media(max-width:400px){
+  .rubric p{grid-column:1/-1}
+  .hero h1{font-size:clamp(2.75rem,13.75vw,3.5rem)}
+  nav{justify-content:space-between;width:100%;gap:8px}
+  .winner h3{overflow-wrap:anywhere}
+}
+@media print{
+  .score-view{display:none}
+  .rubric>div>strong{display:block}
+  .score-layout{display:block}
+}
+
+/* The design's mobile header uses 14px block padding. The desktop rule earlier in
+   this file beats the same rule in base.css by cascade order, so the override has to
+   sit after it rather than in base.css's media query. */
+@media(max-width:720px){
+  header{padding-block:14px}
+}

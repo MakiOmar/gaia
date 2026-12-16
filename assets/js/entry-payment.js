@@ -1,0 +1,196 @@
+/**
+ * Payment step for the entry form, test mode only.
+ *
+ * While payments are off the server renders the Submit entry button and this file
+ * does nothing at all. When they are on, the review step shows "Pay entry fee →":
+ * one click stores the entry, asks the site for a PaymentIntent for that entry's
+ * stored amount, and mounts Stripe's Payment Element underneath. The card never
+ * touches this site: Stripe.js sends it to Stripe, and the webhook is what marks
+ * the entry paid.
+ */
+(() => {
+  const config = window.ggaiaEntry;
+  const form = document.querySelector('#entry');
+  const button = document.querySelector('#ggaia-pay');
+  const panel = document.querySelector('#ggaia-pay-panel');
+
+  if (!config || !form || !button || !panel || !config.paymentAvailable) return;
+
+  const ready = document.querySelector('#ready');
+  const error = document.querySelector('#error');
+  let sending = false;
+  let entry = null;
+
+  const value = (name) => {
+    const field = form.elements.namedItem(name);
+    return field ? String(field.value || '').trim() : '';
+  };
+
+  const draft = () => {
+    try {
+      return JSON.parse(localStorage.getItem('ggaia.local.2027.v2') || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  };
+
+  const projectPayload = (p) => ({
+    route: p.route || '',
+    category: p.category || '',
+    project: p.project || '',
+    summary: p.summary || '',
+    a1: p.a1 || p.answer0 || '',
+    a2: p.a2 || p.answer1 || '',
+    a3: p.a3 || p.answer2 || '',
+    a4: p.a4 || p.answer3 || '',
+    a5: p.a5 || p.answer4 || '',
+    report: !!p.report,
+    video: p.video || ''
+  });
+
+  const payload = () => {
+    const data = draft();
+    const projects = Array.isArray(data.projects) ? data.projects : [];
+    const common = data.common || {};
+
+    return {
+      organization: common.organization || value('organization'),
+      country: common.country || value('country'),
+      city: common.city || value('city'),
+      website: common.website || value('website'),
+      type: common.type || value('type'),
+      industry: common.industry || value('industry'),
+      size: common.size || value('size'),
+      first: common.first || value('first'),
+      last: common.last || value('last'),
+      title: common.title || value('title'),
+      department: common.department || value('department'),
+      email: common.email || value('email'),
+      phone: common.phone || value('phone'),
+      alternate: common.alternate || value('alternate'),
+      channel: common.channel || value('channel'),
+      projects_detail: projects.map(projectPayload)
+    };
+  };
+
+  const loadStripeJs = () => new Promise((resolve, reject) => {
+    if (window.Stripe) return resolve(window.Stripe);
+
+    const script = document.createElement('script');
+    script.src = 'https://js.stripe.com/v3/';
+    script.onload = () => resolve(window.Stripe);
+    script.onerror = () => reject(new Error('Stripe could not load. Check your connection and try again.'));
+    document.head.appendChild(script);
+  });
+
+  const say = (message) => {
+    if (ready) ready.textContent = message;
+  };
+
+  const fail = (message) => {
+    if (error) error.textContent = message;
+  };
+
+  button.addEventListener('click', async () => {
+    if (sending) return;
+
+    const data = draft();
+    const projects = Array.isArray(data.projects) ? data.projects : [];
+    const files = Array.isArray(window.ggaiaEntryFiles) ? window.ggaiaEntryFiles : [];
+
+    if (!projects.length || files.length !== projects.length || files.some((f) => !f)) {
+      fail('Attach one evidence PDF for each project before paying.');
+      return;
+    }
+
+    sending = true;
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = 'Preparing payment…';
+    fail('');
+
+    try {
+      if (!entry) {
+        const body = new FormData();
+        body.append('payload', JSON.stringify(payload()));
+        files.forEach((file, i) => body.append('pdf[]', file, file.name || ('project-' + (i + 1) + '.pdf')));
+        // Same honeypot as the submit path: the control has to travel on both.
+        body.append('ggaia_hp', (document.getElementById('ggaia_hp') || {}).value || '');
+
+        const stored = await fetch(config.entriesUrl, {
+          method: 'POST',
+          headers: {'X-WP-Nonce': config.nonce},
+          body
+        });
+        const saved = await stored.json().catch(() => ({}));
+
+        if (!stored.ok) throw new Error(saved.message || 'The entry did not go through. Try again.');
+
+        entry = saved;
+        say('Entry ' + (saved.reference || '') + ' saved. Complete the payment below.');
+      }
+
+      const intent = await fetch(config.restUrl, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-WP-Nonce': config.nonce},
+        body: JSON.stringify({entry: entry.id, token: entry.token})
+      });
+      const payment = await intent.json().catch(() => ({}));
+
+      if (!intent.ok) throw new Error(payment.message || 'Payment could not start. Try again.');
+
+      if (payment.status === 'paid') {
+        say('This entry is already paid. Reference ' + (payment.reference || entry.reference) + '.');
+        button.textContent = 'Paid';
+        return;
+      }
+
+      const Stripe = await loadStripeJs();
+      const stripe = Stripe(payment.publishable);
+      const elements = stripe.elements({clientSecret: payment.client_secret});
+      const element = elements.create('payment');
+      panel.hidden = false;
+      panel.innerHTML = '';
+      const mount = document.createElement('div');
+      panel.appendChild(mount);
+      element.mount(mount);
+
+      const pay = document.createElement('button');
+      pay.type = 'button';
+      pay.className = 'primary';
+      pay.textContent = 'Pay $' + Number(payment.amount).toLocaleString('en-US') + ' →';
+      panel.appendChild(pay);
+
+      pay.addEventListener('click', async () => {
+        pay.disabled = true;
+        pay.textContent = 'Processing…';
+        fail('');
+
+        const result = await stripe.confirmPayment({
+          elements,
+          confirmParams: {return_url: window.location.href},
+          redirect: 'if_required'
+        });
+
+        if (result.error) {
+          fail(result.error.message || 'The payment did not go through.');
+          pay.disabled = false;
+          pay.textContent = 'Pay $' + Number(payment.amount).toLocaleString('en-US') + ' →';
+          return;
+        }
+
+        say('Payment received. Your reference is ' + (entry.reference || '') + '. A receipt is on its way from Stripe.');
+        button.textContent = 'Paid';
+        panel.hidden = true;
+      });
+
+      button.textContent = 'Entry saved';
+      sending = false;
+    } catch (e) {
+      sending = false;
+      button.disabled = false;
+      button.textContent = label;
+      fail(String(e.message || e));
+    }
+  });
+})();

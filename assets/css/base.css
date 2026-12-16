@@ -1,0 +1,162 @@
+/*
+ * Base: reset, document defaults, type scale, links, focus.
+ * Port of the static design's style.css, first half. Tokens live in tokens.css
+ * (generated from tokens.json); nothing here hardcodes a palette value that the
+ * token set already names.
+ */
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:var(--color-bg);color:var(--color-ink);font:var(--font-size-body)/var(--font-line-body) var(--font-family)}
+a{color:inherit;text-underline-offset:5px}
+a:focus-visible,select:focus-visible,summary:focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
+
+/* Document containers. The design keeps header, main and footer on the same measure. */
+header,main,footer{max-width:var(--size-page);margin:auto;padding-inline:var(--space-gutter)}
+
+/* Type */
+h1,h2,h3,p{margin-top:0}
+h1,h2,h3{line-height:var(--font-line-heading);letter-spacing:var(--font-tracking-heading)}
+h1{font-size:var(--font-size-h1);margin-bottom:22px}
+h2{font-size:var(--font-size-h2);margin-bottom:22px}
+.kicker{display:block;letter-spacing:var(--font-tracking-kicker);font-size:var(--font-size-kicker);font-weight:750;color:var(--color-kicker);margin:0 0 18px}
+.intro>p,.lead{max-width:520px;font-size:var(--font-size-lead);color:var(--color-muted)}
+small{display:block;margin-top:22px;color:#655b66;font-size:.875rem}
+.amount{display:block;color:#77335f;font-size:26px;line-height:1;margin-bottom:9px}
+.muted,output{display:block;color:#67596e;font-size:15px;margin-top:14px}
+
+/* Buttons and links that act as buttons */
+.primary{display:inline-block;padding:13px 22px;background:var(--color-accent-deep);color:var(--color-on-dark);border-radius:var(--radius-md);text-decoration:none;font-weight:bold}
+.primary:hover{background:#672e5b}
+.under{font-weight:650}
+.actions{display:flex;gap:25px;align-items:center}
+.actions{flex-wrap:wrap;gap:18px}
+.end{margin-top:30px}
+
+/* Section rhythm: every section after the hero is ruled off from the one above. */
+main>section:not(.hero){padding-block:var(--space-section);border-top:1px solid var(--color-border-strong)}
+
+/* Hero: two columns from the design, intro left and media right, ruled off from the
+   header above. The <=720px query below collapses it to one column. */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;padding-block:64px}
+.intro{align-self:center}
+
+/* Two-column blocks used across the design */
+.routes,.guide{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.guide{align-items:center}
+.guide ol{padding-left:22px}
+.guide li{margin-bottom:8px}
+.guide>div{padding:15px}
+.guide>div p{margin:10px 0}
+.prepare{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(22px,4vw,60px)}
+.check{padding:clamp(18px,2.5vw,32px);border-radius:var(--radius-md);background:#302547;color:var(--color-on-dark)}
+.check label{display:flex;gap:11px;margin:17px 0;cursor:pointer}
+.check input{flex:none;width:19px;height:19px;margin:3px 0 0;accent-color:#ffcce2}
+.check input:focus-visible{outline:2px solid #ffb8d8;outline-offset:3px}
+#progress{border-top:1px solid #665576;padding-top:16px;margin:20px 0 0;color:#ffd1e7;font-weight:600}
+.draft{padding-block:10px}
+.draft ol{padding-left:1.35rem;margin:17px 0 22px}
+.draft li{margin-bottom:10px;padding-left:4px}
+
+/* Accordions: the design uses details/summary everywhere, so keep the native element. */
+details{padding:20px;background:var(--color-card);border-radius:var(--radius-md)}
+summary{cursor:pointer;font-weight:700;font-size:22px}
+details p{margin-top:15px}
+.decision{margin-top:18px}
+.decision summary{font-size:1.125rem}
+.decision p{max-width:53rem;margin-bottom:0}
+
+/* Cards and grids */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.winner{padding:20px;background:var(--color-on-dark);border:1px solid #dfdbe2;border-radius:var(--radius-sm)}
+.winner small{margin:0 0 10px}
+.winner h3{font-size:25px;margin:0 0 10px}
+.winner p{margin:0;color:var(--color-muted)}
+.winner h3 a{text-decoration:none}
+.winner h3 a:hover{text-decoration:underline}
+
+/* Section headers and selects */
+.sectionhead,footer{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.sectionhead label{font-size:.875rem}
+select{display:block;padding:9px;background:var(--color-on-dark);color:var(--color-ink);border:1px solid #beb9c5;border-radius:3px}
+
+/* Footer */
+footer{padding-block:24px;border-top:1px solid var(--color-border-strong);font-size:.875rem}
+footer span{color:#675d68}
+
+/* Key dates */
+#dates .sectionhead{align-items:baseline;flex-wrap:wrap;gap:6px 20px;margin-bottom:24px}
+#dates h2{margin:0}
+#dates .kicker{margin-bottom:12px}
+.calendar{display:inline-flex;align-items:center;gap:9px;font-weight:650;color:#743767;padding-block:6px}
+.calendar svg{flex:none}
+.milestones{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #d7d0db}
+.milestones li{padding-block:23px;display:flex;flex-direction:column;gap:4px}
+.milestones li+li{border-inline-start:1px solid #d7d0db;padding-inline-start:clamp(14px,2vw,35px)}
+.milestones time{font-size:clamp(1.4rem,2.5vw,2.15rem);font-weight:700;letter-spacing:-.04em;line-height:1.2}
+.milestones li:nth-child(3) time{color:#833568}
+.milestones span{color:var(--color-muted)}
+.deadline-note{margin:20px 0 22px;max-width:55rem}
+.review-dates{margin:14px 0 0}
+.review-dates div{display:grid;grid-template-columns:minmax(12rem,25%) 1fr;gap:15px;border-top:1px solid #d1c9d9;padding:13px 0}
+.review-dates div:last-child{padding-bottom:0}
+.review-dates dt{font-weight:700}
+.review-dates dd{margin:0}
+
+/* Media blocks */
+.message{max-width:920px;margin:auto}
+.message video{width:100%;display:block;background:var(--color-ink);aspect-ratio:16/9;border-radius:9px;margin:25px 0}
+.message details p{margin:18px 0}
+.message p{max-width:78ch}
+
+/* Small screens */
+@media(max-width:860px){
+  .milestones{grid-template-columns:1fr 1fr}
+  .milestones li:nth-child(3){border:0;padding-inline-start:0}
+  .milestones li:nth-child(n+3){border-top:1px solid #d7d0db}
+  .milestones li{padding-block:16px}
+  .milestones time{font-size:1.5rem}
+}
+@media(max-width:760px){
+  .prepare{grid-template-columns:1fr}
+  .draft{padding-bottom:0}
+}
+@media(max-width:720px){
+  header{flex-wrap:wrap;padding-block:14px}
+  header img{width:146px}
+  nav{gap:14px;font-size:14px}
+  .hero,.routes,.guide{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .sectionhead,footer{align-items:start;flex-wrap:wrap}
+  .sectionhead{margin-bottom:15px}
+  main>section:not(.hero){padding-block:var(--space-lg)}
+}
+@media(max-width:600px){
+  .review-dates div{grid-template-columns:1fr;gap:3px}
+  .milestones time{font-size:1.27rem}
+  .milestones span{font-size:.92rem}
+  .milestones li{padding-inline-end:8px}
+  #dates .sectionhead{margin-bottom:16px}
+}
+@media(max-width:430px){
+  .grid{grid-template-columns:1fr}
+  .intro>p{font-size:18px}
+}
+@media(max-width:410px){
+  .milestones{grid-template-columns:1fr}
+  .milestones li,.milestones li+li{display:grid;grid-template-columns:42% 1fr;align-items:baseline;padding:14px 0;border-inline-start:none}
+  .milestones li+li{border-top:1px solid #d7d0db}
+  .milestones time{font-size:1.1rem}
+}
+
+/* Reduced motion: the design turns off smooth scrolling and the hero animation. */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* The design collapses the hero at 720px with a 26px gap and 32px padding. This has
+   to sit after the desktop rule above, which would otherwise win by cascade order. */
+@media(max-width:720px){
+  .hero{gap:26px;padding-block:32px}
+}

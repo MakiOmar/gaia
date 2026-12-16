@@ -1,0 +1,31 @@
+---
+description: Core Web Vitals for SEO — LCP, INP, CLS targets and frontend speed practices
+globs: **/pages/**,**/app/**,**/src/**,**/*.html,**/*.css,**/*.scss,**/*.tsx,**/*.jsx,**/*.vue,**/*.astro,**/*.svelte,**/next.config.*,**/vite.config.*,**/astro.config.*
+alwaysApply: false
+---
+
+# Performance and Core Web Vitals
+
+Public, indexable frontends only — not admin skins. Targets at the 75th percentile of real users: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Prefer field data (CrUX / Search Console) over lab-only scores. Framework chunk rules may also apply (e.g. `qwik/performance.mdc`).
+
+## LCP
+- Identify the LCP element; server-render it — do not gate the hero on client fetching.
+- Hero image: correctly sized AVIF/WebP, `fetchpriority="high"`, never `loading="lazy"`; preload if discovered late.
+- CDN, HTTP/2 or 3, Brotli/gzip, long-lived cache for hashed assets; keep critical CSS small.
+
+## INP
+- Keep main-thread tasks short; defer non-essential work; prefer `defer` / `type="module"`.
+- Avoid heavy hydration (islands, partial hydration, or server components where available).
+- Debounce noisy handlers; passive listeners; lazy-load below-the-fold routes/components.
+
+## CLS
+- Set width/height or `aspect-ratio` on images, video, iframes, and ad slots; reserve space for late UI.
+- Fonts: preload one or two critical WOFF2; subset; self-host when possible. Prefer `font-display: optional`, or `swap` only with metric-compatible fallbacks (`size-adjust` / ascent overrides) so swap does not blow CLS.
+- Do not insert content above existing content after load.
+
+## Assets and third parties
+- Responsive `srcset`, compress to display size; video `preload="none"` or click-to-load; inline SVG icons, not icon fonts.
+- Tree-shake and code-split; load analytics/chat/pixels after interaction or with `defer`; `preconnect` only critical origins.
+
+## Stack tips
+Use the project's image/font/script helpers (`next/image` + `next/font`, `NuxtImg`, Astro islands, `NgOptimizedImage`, WP caching + image optimization). After performance changes, cite lab and field checks — field data is what counts.

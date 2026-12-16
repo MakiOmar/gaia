@@ -1,0 +1,41 @@
+---
+description: Schema.org JSON-LD — visible content only, safe serialization, no fake rich results
+globs: **/pages/**,**/app/**/page.*,**/src/routes/**,**/templates/**,**/themes/**,**/resources/views/**,**/*.html,**/*.astro,**/*.svelte,**/*.mdx,**/blog/**,**/layout.*,**/lib/seo/**,**/seo/**,**/schema/**
+alwaysApply: false
+---
+
+# Structured data (JSON-LD)
+
+Public indexable pages only (`seo/core.mdc`). Admin never gets JSON-LD (`admin/noindex.mdc`). When `public-site` is installed, emit through its head serializer and SeoMeta overrides.
+
+## Principles
+- Prefer JSON-LD in `<script type="application/ld+json">` with `@context` `https://schema.org`. Markup only what is visible on the page.
+- Absolute URLs; ISO 8601 dates with time zone; `@graph` with stable `@id` links.
+- Build with `JSON.stringify`, then escape for the HTML script context (at least `<` → `\u003c` so `</script>` cannot break out). Never string-concatenate user content into JSON-LD. Prefer the project's shared serializer when one exists.
+- Update `dateModified` only for meaningful content changes.
+
+## Types (only what the page really is)
+| Where | Type | Constraints |
+|-------|------|-------------|
+| Site / home | `Organization`, `WebSite` | name, url, logo, optional `sameAs` |
+| Non-home with visible trail | `BreadcrumbList` | Matches visible crumbs; omit on home |
+| Blog / articles | `BlogPosting` or `Article` | headline, image, dates, author, publisher, mainEntityOfPage |
+| Service pages | `Service` | provider → Organization `@id` |
+| Local office pages | `LocalBusiness` | NAP identical to visible page; follow `public-site/contact-privacy.mdc` when installed (no customer PII; business contact only if intentionally shown) |
+| Products / pricing | `Product` + `Offer` | Only with real, current visible prices |
+| Jobs | `JobPosting` | Remove or expire when the job closes |
+| Apps / events / video | Matching type | Real dates, URLs, thumbnails as shown |
+
+Prefer a real `Person` author with a bio URL for expertise content; publisher is the site `Organization` with logo.
+
+## FAQ / HowTo and retired rich results
+- Do not add `FAQPage` or `HowTo` solely for rich results (Google retired or limited them). Keep visible FAQs for users; treat that markup as optional.
+- Check Google's structured data gallery before promising any rich result.
+
+## Never
+- Fake or self-serving `Review` / `AggregateRating` for your own business.
+- Markup that disagrees with visible prices, ratings, dates, or NAP.
+- Duplicate conflicting Organization entities or irrelevant types to chase features.
+
+## Verify
+Validate with Rich Results Test and Schema Markup Validator; watch Search Console after deploy.

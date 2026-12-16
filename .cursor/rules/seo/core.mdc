@@ -1,0 +1,34 @@
+---
+description: Framework-agnostic technical and on-page SEO — head, links, indexing, crawlability
+globs: **/pages/**,**/app/**/page.*,**/src/routes/**,**/templates/**,**/themes/**,**/*.html,**/*.astro,**/*.njk,**/layout.*,**/_document.*,**/robots.txt,**/robots.ts,**/robots.js,**/sitemap*.xml,**/sitemap*.ts,**/sitemap*.js,**/seo.config.*,**/lib/seo/**,**/seo/**
+alwaysApply: false
+---
+
+# SEO core (public indexable pages only)
+
+Skip admin/dashboard surfaces (`admin/noindex.mdc`). If a requirement cannot be met, say so. When `public-site` is installed, its SeoMeta cascade, shared head helper, generated sitemap/robots, and staging flag win for implementation — this pack is the checklist, not a parallel system.
+
+## Project config and rendering
+- One project source for domain, brand, locales, OG defaults, org (`seo.config.*`, CMS, or SeoMeta — never a second parallel store; never hard-code or ship placeholders).
+- Prefer SSR, SSG, or ISR so title, meta, canonical, main content, links, and JSON-LD exist in the initial HTML. Client-only shells delay indexing.
+- Use the stack's SEO primitives (Next Metadata API, Nuxt `useSeoMeta`, Astro head, WP SEO plugin, etc.).
+
+## Head
+- `<html lang>` (+ `dir="rtl"` for RTL); charset; viewport.
+- Unique title (~50–60 Latin display chars; treat as pixel width for CJK); keyword early; brand last. Unique benefit-led description (~120–160).
+- Absolute HTTPS canonical — self-referencing unless a true duplicate, or override for query/pagination/preferred URL. OG title/description/url/type/image (1200×630)/site_name; `twitter:card` default `summary_large_image` when an OG image exists.
+- Never `meta keywords`, empty, duplicate, or "Untitled" titles/descriptions.
+
+## Structure, links, media
+- One `<h1>`; h2→h3 in order; on articles/landings put the answer in the first ~100 words; semantic landmarks; real `<a href>` / `<button>` (no div-nav).
+- SPA routes use the History API — never `#/` or `#!` as primary routes. In-page `#section` anchors and skip links are fine.
+- Descriptive internal anchors; no orphans; paid → `rel="sponsored"`; UGC → `rel="ugc"`; untrusted → `rel="nofollow"`.
+- Breadcrumbs + matching `BreadcrumbList` on non-home pages with a visible trail (`seo/structured-data.mdc`).
+- Images: specific `alt` (or `alt=""` decorative), width/height; LCP `fetchpriority="high"` and not lazy (`seo/performance.mdc`).
+
+## URLs, indexing, sitemap, multilingual
+- Stable URLs; one host and trailing-slash style enforced with single-hop 301s (HTTPS + host + slash). On change, one 301. Prefer lowercase hyphen Latin slugs; for non-Latin locales pick native or transliterated and stay consistent.
+- Indexable → 200 + in sitemap; out of search → crawlable `noindex` (not robots.txt alone); gone → 404/410; never soft-404.
+- Staging/pre-launch: auth or `Disallow: /` + empty sitemap + site-wide `noindex`/`X-Robots-Tag`. Production: never block render-critical CSS/JS/images; keep admin/cart/checkout/account/search `noindex` and out of the sitemap.
+- Sitemap: only canonical indexable 200 URLs; real `lastmod` only; Google ignores `priority`/`changefreq`; split past 50k URLs or 50 MB; reference from `robots.txt`. Prefer generated routes when the stack has them (required under `public-site/seo-head.mdc`).
+- Multi-locale: one URL per language (never cookie/IP-only switching); reciprocal `hreflang` + self + `x-default`; translate titles, headings, alt, schema, slugs.

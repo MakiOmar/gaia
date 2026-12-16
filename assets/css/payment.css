@@ -1,0 +1,4 @@
+/* Payment step: the design has no card fields, so the panel borrows the form's own
+   spacing and type rather than inventing a second style. */
+#ggaia-pay-panel{margin-top:18px;padding:22px;border:1px solid var(--line,#e4e0d8);border-radius:14px;background:#fff}
+#ggaia-pay-panel button.primary{margin-top:16px}

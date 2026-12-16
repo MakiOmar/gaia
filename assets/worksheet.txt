@@ -1,0 +1,97 @@
+Global Generative AI Award | 2027 Cycle five entry worksheet
+Assessment follows the five published criteria.
+This worksheet does not submit an entry or take payment.
+
+Submit in English only.
+
+2027 ENTRY FEES (USD)
+Early entry $549
+Standard entry $599
+Each additional distinct project $499
+Three-project package $1,499 total
+All fees are non-refundable once paid.
+A feedback report is an optional service costing $299 per project, separate from the entry fee.
+
+2027 DATES AND PAYMENT
+1 January: Entries open.
+31 March: Early entry and payment deadline.
+1 April to 30 June: Standard entry period.
+30 June: Final submission and payment deadline.
+1 to 9 July: Eligibility and completeness checks.
+12 July to 31 August: Independent judging.
+1 to 7 September: Evidence verification and final approval.
+8 September: Private notification to winners. Keep results confidential until the public announcement.
+15 September: Public announcement of winners.
+
+Both deadlines are at 23:59 GMT.
+All entrants must pay online through the award website. This includes joint and additional entries. Payment by company invoice or offline transfer is unavailable.
+An entry is complete once the application is submitted and payment is confirmed.
+
+1. ORGANIZATION
+Organization name:
+Country and city:
+Organization website:
+Organization type and industry:
+Size and logo (optional):
+
+2. CONTACT
+First and last name:
+Job title:
+Department (optional):
+Official email:
+Phone including country code:
+Alternative email (optional):
+How did you hear about us? (optional):
+
+3. AWARD ENTRY
+Project or solution name:
+Project summary for publication (up to 100 words):
+SELECT ONE CATEGORY FOR THIS PROJECT
+Solution providers
+[ ] Generative AI Products & Platforms
+[ ] AI Agents & Workflow Automation
+[ ] Generative AI Infrastructure, Security & Trust
+
+Implementers
+[ ] Operations & Knowledge Management
+[ ] Customer Experience & Public Services
+[ ] Health, Education & Social Impact
+
+4. ANSWERS FOR ASSESSMENT | 750 words maximum across the five responses
+Use plain language. Include the source of each material claim. Mark confidential content.
+
+1. Measurable impact | 35 points | 200 words
+Who benefited and what changed? Compare like with like.
+Metric and units:
+Baseline and result:
+Dates, sample sizes and method:
+Evidence reference and limitations:
+
+2. Innovation | 20 points | 150 words
+What did generative AI make possible? How does this compare with the best practical alternative?
+Response:
+
+3. Quality & reliability | 15 points | 150 words
+Describe performance tests, failure rates and the response to errors in actual use.
+Response:
+
+4. Responsible AI | 20 points | 150 words
+Identify risks, privacy and rights safeguards, bias checks and human oversight. Explain how you tested these measures.
+Response:
+
+5. Scalability & sustainability | 10 points | 100 words
+Explain the costs, resources and support needed to maintain or expand the project.
+Response:
+
+EVIDENCE AND PERMISSIONS
+Evidence PDF (maximum 30 MB). You may include external links in the PDF if needed.
+Optional short video link:
+Items restricted to assessment:
+5. REVIEW AND PAYMENT
+Check your summary for publication. Select an optional $299 feedback report if desired.
+Client and partner permissions, if applicable:
+Evidence owner and verification contact:
+[ ] Our claims are accurate. We hold the necessary permissions and have removed personal data from evidence.
+[ ] The project has not been entered in another category in this cycle.
+
+Each category can have multiple winners. To qualify for final review, an entry needs at least 75/100 overall and 12/20 for responsible AI. Meeting these thresholds does not guarantee an award. Results are subject to evidence verification and final approval. A category may receive no award.

@@ -1,0 +1,1841 @@
+# Copyright (C) 2026 Global Generative AI Award
+# This file is distributed under the same license as the GGAIA 2027 theme.
+msgid ""
+msgstr ""
+"Project-Id-Version: GGAIA 2027 1.9.17\n"
+"Report-Msgid-Bugs-To: info@generativeaiawards.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: ggaia\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: inc/entry.php
+msgid "%1$s is over its %2$d word limit."
+msgstr ""
+
+#: parts/footer/site-footer.php
+msgid "%1$s · All rights reserved"
+msgstr ""
+
+#: parts/components/voices.php
+msgid "%s WINNER"
+msgstr ""
+
+#: taxonomy-cycle.php
+msgid "%s award winners"
+msgstr ""
+
+#: archive-winner.php
+#: taxonomy-cycle.php
+msgid "%s categories"
+msgstr ""
+
+#: parts/header/site-header.php
+msgid "%s home"
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "%s menu"
+msgstr ""
+
+#: inc/settings.php
+msgid "%s was not a date, so the stored value was kept."
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "%s winners"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "+ Add another entry"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "01 · 35 POINTS"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "02 · 20 POINTS"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "03 · 15 POINTS"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "04 · 20 POINTS"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "05 · 10 POINTS"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "1 to 49"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "1,000 or more"
+msgstr ""
+
+#: single-award_category.php
+msgid "2027 proposal"
+msgstr ""
+
+#: archive-award_category.php
+msgid "2027 proposal · two routes"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "250 to 999"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "50 to 249"
+msgstr ""
+
+#: inc/fields.php
+msgid "A date with a role drives the entry button, the calendar file and the entry form. Display-only rows just appear in the list."
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "A product we built"
+msgstr ""
+
+#: inc/entry.php
+msgid "A valid email is required."
+msgstr ""
+
+#: inc/entry.php
+msgid "A valid website address is required."
+msgstr ""
+
+#: archive-winner.php
+#: inc/nav-walker.php
+#: taxonomy-cycle.php
+msgid "About the award"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Accepted"
+msgstr ""
+
+#: inc/settings.php
+msgid "Accepted submissions per IP per hour"
+msgstr ""
+
+#: inc/audit.php
+msgid "Action"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Actions"
+msgstr ""
+
+#: inc/audit.php
+msgid "Activity log"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Add category"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Add criterion"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Add cycle"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Add date"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Add question"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Add winner"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Address"
+msgstr ""
+
+#: inc/audit.php
+msgid "After"
+msgstr ""
+
+#: inc/admin.php
+msgid "All %s"
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "All categories"
+msgstr ""
+
+#: archive-winner.php
+#: taxonomy-cycle.php
+msgid "All cycles"
+msgstr ""
+
+#: inc/audit.php
+msgid "All objects"
+msgstr ""
+
+#: inc/submissions.php
+msgid "All projects in this entry"
+msgstr ""
+
+#: inc/audit.php
+msgid "All users"
+msgstr ""
+
+#: inc/nav-walker.php
+#: search.php
+#: single-winner.php
+msgid "All winners"
+msgstr ""
+
+#: archive-winner.php
+msgid "All years"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Alternative email (optional)"
+msgstr ""
+
+#: inc/fields.php
+msgid "Alternative to an upload."
+msgstr ""
+
+#: inc/fields.php
+msgid "Answer"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Answers"
+msgstr ""
+
+#: inc/assets.php
+msgid "Applications open on 1 January 2027. Prepare one or more projects in English, then review the estimated fees."
+msgstr ""
+
+#: inc/cycle.php
+msgid "Apply Now"
+msgstr ""
+
+#: archive-award_category.php
+msgid "Ask about category fit"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Assessment & evidence"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Attach one PDF (maximum 30 MB). You may include external links in the PDF if needed. Files stay in this tab only."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Automatic checks are not scheduled."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Awaiting payment"
+msgstr ""
+
+#: taxonomy-cycle.php
+msgid "Award archive"
+msgstr ""
+
+#: archive-award_category.php
+msgid "Award categories"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Award category"
+msgstr ""
+
+#: inc/settings.php
+msgid "Award cycle"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Award entry"
+msgstr ""
+
+#: inc/fields.php
+msgid "Award recognition"
+msgstr ""
+
+#: single-winner.php
+msgid "Award record"
+msgstr ""
+
+#: archive-winner.php
+msgid "Award winners"
+msgstr ""
+
+#: single-winner.php
+msgid "Award year"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Back to all entries"
+msgstr ""
+
+#: inc/fields.php
+msgid "Banner kicker"
+msgstr ""
+
+#: inc/audit.php
+msgid "Before"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Blank worksheet"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Browse the %s cycle results by recipient, country or award. Recipients appear in alphabetical order."
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Browse the Cycle %d results by recipient, country or award. Recipients appear in alphabetical order."
+msgstr ""
+
+#: inc/assets.php
+msgid "Browse the cycle results by recipient, country or award. Recipients appear in alphabetical order."
+msgstr ""
+
+#: single-award_category.php
+msgid "Building your case"
+msgstr ""
+
+#: inc/fields.php
+msgid "Captions (vtt)"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/post-types.php
+#: search.php
+#: single-award_category.php
+msgid "Categories"
+msgstr ""
+
+#: inc/post-types.php
+#: inc/submissions.php
+msgid "Category"
+msgstr ""
+
+#: inc/fields.php
+msgid "Category details"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Check Stripe"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Check all projects and your contact details. Select Edit to make changes."
+msgstr ""
+
+#: inc/fields.php
+#: single-award_category.php
+msgid "Check the fit"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Checked %1$d entries at %3$s: %2$d marked paid."
+msgstr ""
+
+#: archive-award_category.php
+msgid "Choose a product if you built the solution for others. Choose an implementation if you want judges to assess what changed in your organization."
+msgstr ""
+
+#: inc/entry.php
+msgid "Choose an award category."
+msgstr ""
+
+#: inc/entry.php
+msgid "Choose an entry route."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Choose one category for this project. Enter all responses in English."
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "Choose this route if you built a product that other organizations or users can adopt. Show how it performs in use."
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "Choose this route if you can show how using generative AI changed a specific organization or service. Select the main outcome you measured."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "City"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Clear draft"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Clear limits"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Clear limits for this address"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Colleague or referral"
+msgstr ""
+
+#: inc/fields.php
+msgid "Colours the date in the design (the final deadline)."
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/submissions.php
+msgid "Contact"
+msgstr ""
+
+#: inc/settings.php
+msgid "Contact email"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Contact information"
+msgstr ""
+
+#: inc/settings.php
+msgid "Contact page and footer."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Continue →"
+msgstr ""
+
+#: inc/admin.php
+#: inc/fields.php
+#: page-templates/template-entry.php
+#: single-winner.php
+msgid "Country"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Creators"
+msgstr ""
+
+#: inc/fields.php
+msgid "Credit line"
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "Criteria & weights"
+msgstr ""
+
+#: inc/fields.php
+#: inc/post-types.php
+msgid "Criterion"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Current project"
+msgstr ""
+
+#: archive-winner.php
+#: inc/admin.php
+#: inc/taxonomies.php
+msgid "Cycle"
+msgstr ""
+
+#: inc/cycle.php
+msgid "Cycle %1$s · %2$s"
+msgstr ""
+
+#: inc/settings.php
+msgid "Cycle number"
+msgstr ""
+
+#: inc/settings.php
+msgid "Cycle year"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Cycles"
+msgstr ""
+
+#: inc/fields.php
+msgid "Date"
+msgstr ""
+
+#: inc/settings.php
+msgid "Default 20. How many entries one network address may submit in an hour."
+msgstr ""
+
+#: inc/settings.php
+msgid "Default 40. How many invalid attempts one address may make before it is refused for an hour."
+msgstr ""
+
+#: inc/settings.php
+msgid "Default 60. Total upload size one address may send in an hour."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Delete"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Department (optional)"
+msgstr ""
+
+#: inc/fields.php
+msgid "Description"
+msgstr ""
+
+#: inc/fields.php
+msgid "Display only"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Download PDF"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Download a readable copy for review or use Save & continue later to export an editable draft. Both include contact details. Keep the files private."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Download application"
+msgstr ""
+
+#: single-award_category.php
+msgid "Draft in this category"
+msgstr ""
+
+#: inc/fields.php
+msgid "Duration"
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "Each additional project"
+msgstr ""
+
+#: inc/fields.php
+#: inc/settings.php
+msgid "Early deadline"
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "Early entry"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Edit category"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Edit criterion"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Edit cycle"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Edit date"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Edit question"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Edit winner"
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "Eligibility"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Eligibility and categories"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Email"
+msgstr ""
+
+#: inc/entry.php
+msgid "Enter a phone number with its country code, for example +971 50 123 4567."
+msgstr ""
+
+#: inc/fields.php
+msgid "Entrant type"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Entries"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Entries are closed. The %1$s entry period ended on %2$s."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Entries are closed. The %s entry period ended on %s."
+msgstr ""
+
+#: inc/submissions.php
+#: page-templates/template-entry.php
+msgid "Entries are closed. The form opens on %s."
+msgstr ""
+
+#: inc/fields.php
+#: inc/settings.php
+msgid "Entries open"
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "Entry fees"
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "Entry fees · USD"
+msgstr ""
+
+#: 404.php
+#: inc/nav-walker.php
+msgid "Entry guide"
+msgstr ""
+
+#: inc/settings.php
+msgid "Entry notifications"
+msgstr ""
+
+#: inc/settings.php
+msgid "Entry page path"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Entry period"
+msgstr ""
+
+#: inc/taxonomies.php
+#: page-templates/template-entry.php
+msgid "Entry route"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Entry routes"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Estimated entry fees · USD"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Event"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Every entry received through the entry form. Files are stored privately and are only reachable from here."
+msgstr ""
+
+#: inc/audit.php
+msgid "Every recorded change to fees, dates, entries and content, with who made it and what it was before."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Evidence PDF"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Evidence file"
+msgstr ""
+
+#: inc/fields.php
+#: single-award_category.php
+msgid "Evidence to prepare"
+msgstr ""
+
+#: archive-winner.php
+#: inc/assets.php
+msgid "Explore four cycles of recognition. Each result reflects the category and country recorded in that edition."
+msgstr ""
+
+#: inc/fields.php
+#: inc/post-types.php
+msgid "FAQ"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "FAQ group"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "FAQ groups"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/post-types.php
+msgid "FAQs"
+msgstr ""
+
+#: inc/fields.php
+msgid "Feature on the home page"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Fee total"
+msgstr ""
+
+#: inc/settings.php
+msgid "Fee: additional project"
+msgstr ""
+
+#: inc/settings.php
+msgid "Fee: early"
+msgstr ""
+
+#: inc/settings.php
+msgid "Fee: feedback report"
+msgstr ""
+
+#: inc/settings.php
+msgid "Fee: standard"
+msgstr ""
+
+#: inc/settings.php
+msgid "Fee: three-project package"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Fees and benefits"
+msgstr ""
+
+#: inc/audit.php
+msgid "Filter"
+msgstr ""
+
+#: inc/fields.php
+#: inc/settings.php
+msgid "Final deadline"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "First name"
+msgstr ""
+
+#: inc/setup.php
+msgid "Footer directory"
+msgstr ""
+
+#: inc/fields.php
+msgid "For example \"Entries open\"."
+msgstr ""
+
+#: inc/settings.php
+msgid "For example /apply-now/."
+msgstr ""
+
+#: inc/fields.php
+msgid "For example 00:59."
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "For organizations using AI"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "For publication if selected. Exclude confidential information. This summary is separate from your five answers."
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "For solution providers"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Government"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Groups"
+msgstr ""
+
+#: inc/fields.php
+msgid "Highlight"
+msgstr ""
+
+#: 404.php
+#: archive-award_category.php
+#: archive-winner.php
+#: parts/components/breadcrumb.php
+#: single-award_category.php
+#: single-winner.php
+#: taxonomy-cycle.php
+msgid "Home"
+msgstr ""
+
+#: inc/fields.php
+msgid "Hosted video URL"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "How did you hear about us? (optional)"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "How did you test performance, identify errors and handle failures under real conditions?"
+msgstr ""
+
+#: parts/components/cta-end.php
+msgid "How judging works"
+msgstr ""
+
+#: archive-award_category.php
+#: inc/nav-walker.php
+msgid "How to enter"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "I agree to the"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "I confirm the information is accurate and I have permission to submit the materials."
+msgstr ""
+
+#: inc/fields.php
+msgid "Icon"
+msgstr ""
+
+#: inc/fields.php
+#: single-award_category.php
+msgid "Illustrative project"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/taxonomies.php
+#: page-templates/template-entry.php
+msgid "Implementers"
+msgstr ""
+
+#: inc/fields.php
+msgid "In their own words"
+msgstr ""
+
+#: single-winner.php
+msgid "In their own words · %s"
+msgstr ""
+
+#: inc/fields.php
+msgid "Individual"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Industry / sector"
+msgstr ""
+
+#: inc/submissions.php
+#: page-templates/template-entry.php
+msgid "Innovation"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Job title"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/post-types.php
+msgid "Judging"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Judging criteria"
+msgstr ""
+
+#: parts/components/rubric.php
+msgid "Judging questions"
+msgstr ""
+
+#: inc/fields.php
+#: inc/post-types.php
+msgid "Key date"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/post-types.php
+msgid "Key dates"
+msgstr ""
+
+#: inc/fields.php
+msgid "Label"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Last name"
+msgstr ""
+
+#: index.php
+msgid "Latest"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Leave this field empty"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Limits cleared for %s."
+msgstr ""
+
+#: page-templates/template-entry.php
+#: parts/footer/site-footer.php
+msgid "LinkedIn"
+msgstr ""
+
+#: inc/settings.php
+msgid "LinkedIn URL"
+msgstr ""
+
+#: parts/header/site-header.php
+msgid "Main navigation"
+msgstr ""
+
+#: inc/submissions.php
+#: page-templates/template-entry.php
+msgid "Measurable impact"
+msgstr ""
+
+#: inc/fields.php
+#: single-award_category.php
+msgid "Measures to consider"
+msgstr ""
+
+#: parts/header/site-header.php
+msgid "Menu"
+msgstr ""
+
+#: inc/entry.php
+msgid "Missing %s."
+msgstr ""
+
+#: inc/entry.php
+msgid "Missing signature."
+msgstr ""
+
+#: archive-winner.php
+#: taxonomy-cycle.php
+msgid "Name, country or award"
+msgstr ""
+
+#: index.php
+#: search.php
+msgid "Next"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Next automatic check: %s."
+msgstr ""
+
+#: inc/submissions.php
+msgid "No address is holding a counter right now."
+msgstr ""
+
+#: inc/post-types.php
+msgid "No categories yet."
+msgstr ""
+
+#: inc/post-types.php
+msgid "No criteria yet."
+msgstr ""
+
+#: inc/post-types.php
+msgid "No dates yet."
+msgstr ""
+
+#: inc/submissions.php
+msgid "No entries yet."
+msgstr ""
+
+#: inc/submissions.php
+msgid "No file was stored with this entry."
+msgstr ""
+
+#: inc/post-types.php
+msgid "No questions yet."
+msgstr ""
+
+#: inc/post-types.php
+msgid "No winners yet."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Nonprofit"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Not paid"
+msgstr ""
+
+#: index.php
+msgid "Nothing here yet."
+msgstr ""
+
+#: search.php
+msgid "Nothing matched that search. Try a shorter phrase, or browse the winners and categories."
+msgstr ""
+
+#: inc/audit.php
+msgid "Nothing recorded yet."
+msgstr ""
+
+#: inc/audit.php
+msgid "Object"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Official email address"
+msgstr ""
+
+#: inc/fields.php
+msgid "One line under the title and on the category row."
+msgstr ""
+
+#: inc/post-types.php
+msgid "One record per winner. The cycle taxonomy puts it in /winners/{year}/ and the entry route taxonomy groups it for the filters."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Open draft"
+msgstr ""
+
+#: inc/fields.php
+msgid "Optional one-paragraph intro under the banner."
+msgstr ""
+
+#: inc/fields.php
+msgid "Order in the FAQ list"
+msgstr ""
+
+#: inc/fields.php
+msgid "Order in the categories list"
+msgstr ""
+
+#: inc/fields.php
+msgid "Order in the criteria list"
+msgstr ""
+
+#: inc/fields.php
+msgid "Order in the key dates list"
+msgstr ""
+
+#: inc/fields.php
+msgid "Order in the voices row"
+msgstr ""
+
+#: inc/fields.php
+msgid "Order within the group. Mirrored into the page order attribute."
+msgstr ""
+
+#: inc/fields.php
+msgid "Order within the route. Mirrored into the page order attribute so lists sort by it."
+msgstr ""
+
+#: inc/fields.php
+msgid "Organisation"
+msgstr ""
+
+#: inc/fields.php
+msgid "Organisation logo"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Organization"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Organization information"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Organization logo (optional)"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Organization name"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Organization size (optional)"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Organization type"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Organization website"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Other"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "PNG, JPG or WebP · Up to 30 MB"
+msgstr ""
+
+#: inc/fields.php
+msgid "Page banner and search"
+msgstr ""
+
+#: 404.php
+#: parts/components/breadcrumb.php
+msgid "Page unavailable"
+msgstr ""
+
+#: index.php
+msgid "Pages"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Paid"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Paid at"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Pay entry fee →"
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "Pay online only. Fees are non-refundable once paid."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Payment"
+msgstr ""
+
+#: inc/entry.php
+msgid "Payment is not enabled."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Payment is online only. Fees are non-refundable once paid. Both deadlines fall at 23:59 GMT. The payment date determines the applicable rate."
+msgstr ""
+
+#: inc/entry.php
+msgid "Payment is temporarily unavailable. Try again in a moment."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Per network address, per hour: %1$d accepted entries, %2$d rejected attempts, %3$d MB of uploads. Change them in Settings → Award cycle."
+msgstr ""
+
+#: inc/fields.php
+msgid "Person"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Phone number with country code"
+msgstr ""
+
+#: inc/fields.php
+msgid "Position in the voices row on the home page and the cycle page, lowest first. The design\\'s order is Dubai Municipality, Nexdata, Yseop, Dubai Roads and Transport Authority."
+msgstr ""
+
+#: inc/fields.php
+msgid "Poster description"
+msgstr ""
+
+#: inc/fields.php
+msgid "Poster frame"
+msgstr ""
+
+#: inc/cycle.php
+#: parts/components/cta-end.php
+msgid "Prepare entry"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Preparing your evidence"
+msgstr ""
+
+#: index.php
+#: search.php
+msgid "Previous"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Previous participation"
+msgstr ""
+
+#: inc/setup.php
+msgid "Primary navigation"
+msgstr ""
+
+#: parts/footer/site-footer.php
+msgid "Privacy policy"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Private company"
+msgstr ""
+
+#: inc/fields.php
+msgid "Profile summary"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Project"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Project / solution name"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Project summary"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Projects"
+msgstr ""
+
+#: inc/fields.php
+msgid "Pull quote"
+msgstr ""
+
+#: inc/fields.php
+msgid "Puts the record in the home voices row and the home grid."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Quality & reliability"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Quality &amp; reliability"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Questions for the FAQ page, grouped by the FAQ group taxonomy."
+msgstr ""
+
+#: parts/components/voices.php
+#: parts/components/winner-card.php
+msgid "Read statement"
+msgstr ""
+
+#: single-winner.php
+msgid "Read transcript"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Received"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Received, not paid"
+msgstr ""
+
+#: inc/admin.php
+#: single-winner.php
+msgid "Recognition"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Reference"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Rejected"
+msgstr ""
+
+#: inc/settings.php
+msgid "Rejected attempts per IP per hour"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Remove project"
+msgstr ""
+
+#: inc/fields.php
+msgid "Replaces \"person · role\" under the voice when you need something else, for example a translated job title."
+msgstr ""
+
+#: inc/submissions.php
+#: page-templates/template-entry.php
+msgid "Responsible AI"
+msgstr ""
+
+#: search.php
+msgid "Results for “%s”."
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "Results we achieved"
+msgstr ""
+
+#: archive-winner.php
+msgid "Results · %s"
+msgstr ""
+
+#: 404.php
+#: inc/assets.php
+msgid "Return to the award or find entry information."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Review & payment"
+msgstr ""
+
+#: single-award_category.php
+msgid "Review scoring"
+msgstr ""
+
+#: inc/fields.php
+msgid "Role"
+msgstr ""
+
+#: inc/submissions.php
+#: single-winner.php
+msgid "Route"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Save & continue later"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Saved in this browser"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Scalability & sustainability"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Scalability &amp; sustainability"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Search categories"
+msgstr ""
+
+#: inc/fields.php
+msgid "Search description"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Search engine"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Search questions"
+msgstr ""
+
+#: archive-winner.php
+#: parts/components/breadcrumb.php
+#: search.php
+#: taxonomy-cycle.php
+msgid "Search results"
+msgstr ""
+
+#: search.php
+msgid "Search results pages"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Search winners"
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "See how to demonstrate a result"
+msgstr ""
+
+#: parts/components/route-chooser.php
+msgid "See how to demonstrate product performance"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Select employee count"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Select route"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Select source"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Select type"
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "Selection process"
+msgstr ""
+
+#: inc/entry.php
+msgid "Signature does not match."
+msgstr ""
+
+#: inc/entry.php
+msgid "Signature too old."
+msgstr ""
+
+#: header.php
+msgid "Skip to content"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/taxonomies.php
+#: page-templates/template-entry.php
+msgid "Solution providers"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "Solution providers, implementers, creators. Labels changed between cycles, so the three terms are shared and each record carries the one its cycle used."
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "Standard entry"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Startup"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Status"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Stripe says"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Stripe status"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Submission limits"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Submit entry →"
+msgstr ""
+
+#: inc/fields.php
+#: inc/submissions.php
+msgid "Summary"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Supporting evidence"
+msgstr ""
+
+#: parts/footer/site-footer.php
+msgid "Terms & conditions"
+msgstr ""
+
+#: inc/entry.php
+msgid "That entry could not be found. Reload the page and try again."
+msgstr ""
+
+#: inc/submissions.php
+msgid "That entry does not exist."
+msgstr ""
+
+#: inc/entry.php
+msgid "That entry has no fee to pay."
+msgstr ""
+
+#: inc/submissions.php
+msgid "That file does not exist."
+msgstr ""
+
+#: inc/entry.php
+msgid "That file is not a PDF."
+msgstr ""
+
+#: inc/security.php
+msgid "That username or password is not correct."
+msgstr ""
+
+#: inc/entry.php
+msgid "The PDF must be 30 MB or smaller."
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "The award"
+msgstr ""
+
+#: inc/fields.php
+msgid "The award line, for example \"Smart Government Infrastructure\"."
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "The award year. Drives /winners/{year}/ and the \"WINNER · 2026\" kicker. Add next year as a term, no code change."
+msgstr ""
+
+#: inc/post-types.php
+msgid "The cycle dates used on the home page, on How to enter and in the calendar file."
+msgstr ""
+
+#: inc/settings.php
+msgid "The entry button reads \"Apply Now\" from this date."
+msgstr ""
+
+#: inc/submissions.php
+msgid "The entry did not arrive intact. Reload the page and try again."
+msgstr ""
+
+#: inc/entry.php
+msgid "The file did not arrive. Try again."
+msgstr ""
+
+#: inc/fields.php
+msgid "The five weights must total 100."
+msgstr ""
+
+#: inc/admin.php
+msgid "The judging weights currently total %1$d%%, not 100%%. The rubric bar and the published page assume 100."
+msgstr ""
+
+#: inc/fields.php
+msgid "The sentence search engines show under the page title. About 150 characters."
+msgstr ""
+
+#: inc/post-types.php
+msgid "The six entry categories. The entry route taxonomy decides which group a category sits in."
+msgstr ""
+
+#: inc/fields.php
+msgid "The small line above the page title, for example \"CYCLE FIVE · 2027\". Leave empty to use the cycle kicker."
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "The three headings on the FAQ page."
+msgstr ""
+
+#: inc/entry.php
+msgid "The upload failed. Try again."
+msgstr ""
+
+#: inc/post-types.php
+msgid "The weighted rubric. Weights must total 100."
+msgstr ""
+
+#: inc/settings.php
+msgid "These values feed the kickers, the key dates, the fee tables, the entry button and the footer. Change them here once a year instead of in the templates."
+msgstr ""
+
+#: inc/submissions.php
+msgid "This network has made too many rejected attempts; try again in an hour, or contact the award team at %s if you need help."
+msgstr ""
+
+#: inc/submissions.php
+msgid "This network has reached its limit of %1$d MB of uploads an hour. The limit is per network, not per person, so another connection will work. If you need to send more from one connection, contact the award team at %2$s."
+msgstr ""
+
+#: inc/submissions.php
+msgid "This network has reached its limit of %1$d entries an hour. The limit is per network, not per person, so another connection will work. If you need to enter more from one connection, contact the award team at %2$s."
+msgstr ""
+
+#: inc/entry.php
+#: inc/submissions.php
+msgid "This page has expired. Reload it and try again."
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "Three-project package"
+msgstr ""
+
+#: inc/security.php
+msgid "Too many attempts. Try again in %d minutes."
+msgstr ""
+
+#: inc/entry.php
+msgid "Too many attempts. Try again later."
+msgstr ""
+
+#: inc/fields.php
+msgid "Transcript"
+msgstr ""
+
+#: inc/fields.php
+msgid "Turn this on to show the \"In their own words\" block on this winner\\'s profile. The block also hides itself when there is no video source and no statement, so an empty record never renders a blank player."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "University or research institute"
+msgstr ""
+
+#: inc/entry.php
+msgid "Unreadable event."
+msgstr ""
+
+#: inc/entry.php
+msgid "Upload a PDF file."
+msgstr ""
+
+#: inc/settings.php
+msgid "Upload bytes per IP per hour (MB)"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Uploads"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Use the details of the person responsible for this application."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Use your organization’s official name as it should appear on the award. All fields are required unless marked optional."
+msgstr ""
+
+#: inc/settings.php
+msgid "Used in kickers, the edition label and the calendar file name."
+msgstr ""
+
+#: inc/fields.php
+msgid "Used on the card in the voices row."
+msgstr ""
+
+#: inc/audit.php
+msgid "User"
+msgstr ""
+
+#: inc/fields.php
+msgid "Video"
+msgstr ""
+
+#: inc/submissions.php
+msgid "Video URL"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Video URL (optional)"
+msgstr ""
+
+#: inc/fields.php
+msgid "Video file (mp4)"
+msgstr ""
+
+#: single-winner.php
+msgid "Video message"
+msgstr ""
+
+#: single-winner.php
+msgid "View %s winners"
+msgstr ""
+
+#: parts/components/fees-card.php
+msgid "View fees and deadlines"
+msgstr ""
+
+#: inc/admin.php
+msgid "Voice"
+msgstr ""
+
+#: inc/fields.php
+msgid "Voice format"
+msgstr ""
+
+#: parts/components/voices.php
+#: parts/components/winner-card.php
+msgid "Watch video"
+msgstr ""
+
+#: inc/entry.php
+msgid "We could not start the payment. Try again in a moment."
+msgstr ""
+
+#: inc/submissions.php
+msgid "We could not store the entry. Try again in a moment."
+msgstr ""
+
+#: inc/submissions.php
+msgid "We could not store the file. Try again in a moment."
+msgstr ""
+
+#: inc/entry.php
+msgid "Webhook is not configured."
+msgstr ""
+
+#: inc/fields.php
+msgid "Weight"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "What changed, for whom and by how much? Give the baseline, result, period, sample size and source."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "What did generative AI make possible? Compare your approach with the best practical alternative."
+msgstr ""
+
+#: parts/components/rubric.php
+msgid "What judges look for"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "What risks did you find? Explain how you protect data, check for bias and involve people in important decisions."
+msgstr ""
+
+#: inc/fields.php
+msgid "What the picture shows, for screen readers. Leave empty to use the person and role."
+msgstr ""
+
+#: inc/fields.php
+msgid "What this date controls"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "What will it cost to maintain or expand the project? Describe the resources and support you need."
+msgstr ""
+
+#: inc/audit.php
+msgid "When"
+msgstr ""
+
+#: inc/settings.php
+msgid "Where a new entry is announced. Defaults to the address the contact page publishes."
+msgstr ""
+
+#: inc/nav-walker.php
+msgid "Why enter"
+msgstr ""
+
+#: inc/post-types.php
+msgid "Winner"
+msgstr ""
+
+#: inc/fields.php
+msgid "Winner details"
+msgstr ""
+
+#: single-winner.php
+msgid "Winner statement"
+msgstr ""
+
+#: single-winner.php
+msgid "Winner · %s"
+msgstr ""
+
+#: inc/nav-walker.php
+#: inc/post-types.php
+#: single-winner.php
+#: taxonomy-cycle.php
+msgid "Winners"
+msgstr ""
+
+#: inc/fields.php
+#: inc/settings.php
+msgid "Winners announced"
+msgstr ""
+
+#: inc/settings.php
+msgid "Word used in kickers, for example Five."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Write in English. Include a source for each major claim. Mark confidential evidence clearly."
+msgstr ""
+
+#: inc/fields.php
+msgid "Written statement"
+msgstr ""
+
+#: inc/admin.php
+msgid "Yes"
+msgstr ""
+
+#: inc/submissions.php
+msgid "You are not allowed to delete entries."
+msgstr ""
+
+#: inc/submissions.php
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: inc/submissions.php
+msgid "You are not allowed to download this file."
+msgstr ""
+
+#: inc/submissions.php
+msgid "You are not allowed to see entries."
+msgstr ""
+
+#: inc/audit.php
+msgid "You are not allowed to see the activity log."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "Your answers are saved in this browser as you type. Reattach the evidence file after reopening. Submitting sends the entry to the award team."
+msgstr ""
+
+#: inc/submissions.php
+msgid "Your entry could not be accepted. Reload the page and try again."
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "and have read the"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "fifth"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "first"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "fourth"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "privacy policy"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "second"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "terms and conditions"
+msgstr ""
+
+#: inc/taxonomies.php
+msgid "third"
+msgstr ""
+
+#: archive-winner.php
+#: taxonomy-cycle.php
+msgid "winners"
+msgstr ""
+
+#: page-templates/template-entry.php
+msgid "← Back"
+msgstr ""
+
+#: inc/submissions.php
+msgid "%s entry"
+msgid_plural "%s entries"
+msgstr[0] ""
+msgstr[1] ""

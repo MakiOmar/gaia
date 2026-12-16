@@ -1,0 +1,23 @@
+/*
+Theme Name: GGAIA 2027
+Theme URI: https://generativeaiawards.com/
+Author: Built for the Global Generative AI Award
+Description: Hand-built theme for the Global Generative AI Award, cycle five. Design tokens come from tokens.json; the shell ports the static design's own class names and markup.
+Version: 1.9.17
+Requires at least: 6.5
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: ggaia
+Tags: custom-menu, custom-logo, accessibility-ready
+*/
+
+/*
+ * This file carries the theme header and a reset only. The design system lives in
+ * assets/css/tokens.css (generated from tokens.json), base.css, components.css and
+ * layout.css. Do not add component rules here: they would load before the tokens.
+ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img,svg,video{max-width:100%}
