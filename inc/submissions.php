@@ -546,16 +546,57 @@ function ggaia_entry_uploads_match_projects( array $uploads, int $needed, array 
 }
 
 /**
- * Project refs for evidence binding, from pdf_refs, projects_detail, or a flat legacy payload.
+ * Deterministic 8-hex refs by project index (00000001, 00000002, …).
+ *
+ * Used when a legacy client sends projects without pdf_refs / ref fields, so a
+ * partial deploy does not blame the applicant with a misleading payload error.
+ *
+ * @param int $needed Project count.
+ * @return string[]
+ */
+function ggaia_entry_synthesise_pdf_refs( int $needed ): array {
+	$refs = array();
+
+	for ( $i = 1; $i <= $needed; $i++ ) {
+		$refs[] = sprintf( '%08X', $i );
+	}
+
+	return $refs;
+}
+
+/**
+ * Whether every ref is missing or not a valid 8-hex token.
+ *
+ * @param string[] $refs Candidate refs.
+ * @return bool
+ */
+function ggaia_entry_refs_all_empty( array $refs ): bool {
+	foreach ( $refs as $ref ) {
+		if ( preg_match( '/^[A-F0-9]{8}$/', (string) $ref ) ) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
+ * Project refs for evidence binding, from pdf_refs, projects_detail, or a legacy payload.
+ *
+ * Explicit pdf_refs and projects_detail[].ref win. When neither supplies any valid
+ * ref, synthesise one per project index so old clients (projects_detail without ref,
+ * files as pdf[]) still bind by position.
  *
  * @param array $payload Decoded submission payload.
  * @param int   $needed  Project count from validation.
- * @return string[] Uppercase 8-hex refs (or empty strings when a detail row omitted ref).
+ * @return string[] Uppercase 8-hex refs.
  */
 function ggaia_entry_pdf_refs_from_payload( array $payload, int $needed ): array {
-	$refs = array();
+	$needed = max( 0, $needed );
 
 	if ( isset( $payload['pdf_refs'] ) && is_array( $payload['pdf_refs'] ) ) {
+		$refs = array();
+
 		foreach ( $payload['pdf_refs'] as $ref ) {
 			$refs[] = strtoupper( (string) $ref );
 		}
@@ -564,20 +605,24 @@ function ggaia_entry_pdf_refs_from_payload( array $payload, int $needed ): array
 	}
 
 	if ( ! empty( $payload['projects_detail'] ) && is_array( $payload['projects_detail'] ) ) {
+		$refs = array();
+
 		foreach ( $payload['projects_detail'] as $item ) {
 			$refs[] = isset( $item['ref'] ) ? strtoupper( (string) $item['ref'] ) : '';
+		}
+
+		if ( $needed > 0 && ggaia_entry_refs_all_empty( $refs ) ) {
+			return ggaia_entry_synthesise_pdf_refs( $needed );
 		}
 
 		return $refs;
 	}
 
-	// Legacy flat single-project shape: validation still accepts it; synthesise one ref
-	// so index 0 can bind instead of a misleading "attach a PDF" refusal.
-	if ( 1 === $needed ) {
-		return array( '00000001' );
+	if ( $needed > 0 ) {
+		return ggaia_entry_synthesise_pdf_refs( $needed );
 	}
 
-	return $refs;
+	return array();
 }
 
 /**

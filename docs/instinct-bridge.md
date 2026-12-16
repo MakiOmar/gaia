@@ -18,7 +18,8 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 | HEAD reviewed | `50aefb35fb04cfa2aea2f174a04ab5b72f200ccf` |
 | Parent | `85a36c9897984a863244e48a95488dc6ea761e92` |
 | Suite at review | 82 tests, 82 passed |
-| Follow-up commit (this round) | pending push — theme **1.9.18**, suite **84** passed |
+| Last N1 note | `ggaia-n1-multiproject-note.md` (multi-project legacy refs) |
+| Follow-up after `43b82ac` | synthesise refs for any count when no valid refs present |
 | Bridge purpose | Instinct + Cursor shared memory; update on every review/fix round |
 
 ---
@@ -33,13 +34,14 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 | ID | Change |
 |----|--------|
-| N1 | `ggaia_entry_pdf_refs_from_payload()` synthesises `00000001` for legacy flat single-project payloads so upload matching no longer false-refuses. |
+| N1 | `ggaia_entry_pdf_refs_from_payload()` synthesises index refs when no valid refs present (flat or `projects_detail` without `ref`, any count: `00000001`, `00000002`, …). Explicit `pdf_refs` / `ref` still win. |
 | N3 | Live-keys-under-test `ggaia_log_security()` gated by hourly transient `ggaia_stripe_live_keys_logged`; admin notice still every load. |
 | N4 | `style.css` Version → **1.9.18** (`GGAIA_VERSION` follows). |
 | N5 | README go-live requires replacing `GGAIA_STRIPE_WEBHOOK_SECRET` with live `whsec_`. |
 | N2 (docs) | README: deploy PHP + `entry-submit.js` + `entry-payment.js` together; note `filemtime` cache bust. |
 | 21 (docs) | README: counters need InnoDB; not covered by unit suite. |
-| Tests | +2 for flat-path refs / pdf_refs precedence → **84** passed. |
+| Tests | Flat + multi-project legacy refs + pdf_refs precedence covered. |
+| N1 (multi) | Staging JS with `projects_detail` and no `ref` + `pdf[]` no longer gets `ggaia_bad_payload`; still deploy PHP+JS together (N2). |
 
 ---
 

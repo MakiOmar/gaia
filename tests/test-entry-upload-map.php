@@ -89,6 +89,30 @@ test(
 );
 
 test(
+	'refs: projects_detail without ref synthesises per index',
+	static function () {
+		$refs = ggaia_entry_pdf_refs_from_payload(
+			array(
+				'projects_detail' => array(
+					array( 'project' => 'A', 'route' => 'r1' ),
+					array( 'project' => 'B', 'route' => 'r2' ),
+				),
+			),
+			2
+		);
+		assert_same( array( '00000001', '00000002' ), $refs );
+		assert_true( true === ggaia_entry_uploads_match_projects(
+			array(
+				0 => array( 'name' => 'a.pdf' ),
+				1 => array( 'name' => 'b.pdf' ),
+			),
+			2,
+			$refs
+		) );
+	}
+);
+
+test(
 	'refs: pdf_refs win over projects_detail',
 	static function () {
 		$refs = ggaia_entry_pdf_refs_from_payload(
@@ -99,5 +123,21 @@ test(
 			1
 		);
 		assert_same( array( 'AAAAAAAA' ), $refs );
+	}
+);
+
+test(
+	'refs: explicit projects_detail ref is kept',
+	static function () {
+		$refs = ggaia_entry_pdf_refs_from_payload(
+			array(
+				'projects_detail' => array(
+					array( 'ref' => 'aabbccdd', 'project' => 'A' ),
+					array( 'ref' => '11223344', 'project' => 'B' ),
+				),
+			),
+			2
+		);
+		assert_same( array( 'AABBCCDD', '11223344' ), $refs );
 	}
 );
