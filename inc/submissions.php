@@ -546,6 +546,41 @@ function ggaia_entry_uploads_match_projects( array $uploads, int $needed, array 
 }
 
 /**
+ * Project refs for evidence binding, from pdf_refs, projects_detail, or a flat legacy payload.
+ *
+ * @param array $payload Decoded submission payload.
+ * @param int   $needed  Project count from validation.
+ * @return string[] Uppercase 8-hex refs (or empty strings when a detail row omitted ref).
+ */
+function ggaia_entry_pdf_refs_from_payload( array $payload, int $needed ): array {
+	$refs = array();
+
+	if ( isset( $payload['pdf_refs'] ) && is_array( $payload['pdf_refs'] ) ) {
+		foreach ( $payload['pdf_refs'] as $ref ) {
+			$refs[] = strtoupper( (string) $ref );
+		}
+
+		return $refs;
+	}
+
+	if ( ! empty( $payload['projects_detail'] ) && is_array( $payload['projects_detail'] ) ) {
+		foreach ( $payload['projects_detail'] as $item ) {
+			$refs[] = isset( $item['ref'] ) ? strtoupper( (string) $item['ref'] ) : '';
+		}
+
+		return $refs;
+	}
+
+	// Legacy flat single-project shape: validation still accepts it; synthesise one ref
+	// so index 0 can bind instead of a misleading "attach a PDF" refusal.
+	if ( 1 === $needed ) {
+		return array( '00000001' );
+	}
+
+	return $refs;
+}
+
+/**
  * Normalize a client draft id (APP-XXXXXXXX) for storage, or '' when invalid.
  *
  * @param mixed $raw Raw value.
@@ -801,18 +836,7 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 
 	$uploads = ggaia_entry_uploaded_pdfs( $request->get_file_params() );
 	$needed  = (int) $valid['project_count'];
-	$refs    = array();
-
-	if ( isset( $payload['pdf_refs'] ) && is_array( $payload['pdf_refs'] ) ) {
-		foreach ( $payload['pdf_refs'] as $ref ) {
-			$refs[] = strtoupper( (string) $ref );
-		}
-	} elseif ( ! empty( $payload['projects_detail'] ) && is_array( $payload['projects_detail'] ) ) {
-		// Older clients without pdf_refs: refuse rather than guess by position alone.
-		foreach ( $payload['projects_detail'] as $item ) {
-			$refs[] = isset( $item['ref'] ) ? strtoupper( (string) $item['ref'] ) : '';
-		}
-	}
+	$refs    = ggaia_entry_pdf_refs_from_payload( $payload, $needed );
 
 	$aligned = ggaia_entry_uploads_match_projects( $uploads, $needed, $refs );
 

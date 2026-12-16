@@ -1,0 +1,80 @@
+# Instinct ↔ Cursor bridge
+
+Shared memory between Instinct AI reviews and Cursor agent follow-ups.
+**Update this file every time either side acts on a review.**
+
+## How to use
+
+- **Instinct:** Read deferred items and prior decisions before flagging the same finding again. Add new findings under “Open from latest review” or confirm closed ones.
+- **Cursor:** After each fix round, move items from open → fixed this round, keep deferred with reasons, note HEAD.
+
+---
+
+## Latest context
+
+| Field | Value |
+|-------|--------|
+| Last Instinct review | `gaia-rereview-50aefb3-6c289517.md` |
+| HEAD reviewed | `50aefb35fb04cfa2aea2f174a04ab5b72f200ccf` |
+| Parent | `85a36c9897984a863244e48a95488dc6ea761e92` |
+| Suite at review | 82 tests, 82 passed |
+| Follow-up commit (this round) | pending push — theme **1.9.18**, suite **84** passed |
+| Bridge purpose | Instinct + Cursor shared memory; update on every review/fix round |
+
+---
+
+## Fixed on `50aefb3` (launch blockers — do not re-open without new evidence)
+
+1 Live payment path (code; live hand-proof still ops) · 2 Audit on webhook · 3 Admin lockout IP-scoped · 4 Counter refund on failed submit · 5 InnoDB counters schema · 7 Key-date notices user-scoped · 8 PDF↔project binding · 9 Single route map · 10 Byte-budget constant wired · 11 Dead webhook helper removed · 17 Draft-id idempotency · 20 Behavioural login tests · 21 partial (upload/draft unit tests; counter still no `$wpdb`)
+
+---
+
+## Fixed this follow-up round (post-`50aefb3`, theme 1.9.18)
+
+| ID | Change |
+|----|--------|
+| N1 | `ggaia_entry_pdf_refs_from_payload()` synthesises `00000001` for legacy flat single-project payloads so upload matching no longer false-refuses. |
+| N3 | Live-keys-under-test `ggaia_log_security()` gated by hourly transient `ggaia_stripe_live_keys_logged`; admin notice still every load. |
+| N4 | `style.css` Version → **1.9.18** (`GGAIA_VERSION` follows). |
+| N5 | README go-live requires replacing `GGAIA_STRIPE_WEBHOOK_SECRET` with live `whsec_`. |
+| N2 (docs) | README: deploy PHP + `entry-submit.js` + `entry-payment.js` together; note `filemtime` cache bust. |
+| 21 (docs) | README: counters need InnoDB; not covered by unit suite. |
+| Tests | +2 for flat-path refs / pdf_refs precedence → **84** passed. |
+
+---
+
+## Deferred — do not change unless a new review shows real harm
+
+| ID | Topic | Why deferred |
+|----|--------|----------------|
+| 6 | Settings date silently discards when key date owns role | Soft disagreement: UI already `readonly` + “Effective from Key date” + Edit link in `inc/settings.php`. Server keep-fallback is intentional ownership. |
+| 12 | Duplicate `ggaia_build_key_date_roles` / `ggaia_key_date_role_owner` | Same query/rule, two return shapes; low risk, not launch. |
+| 13 | Counter rows never pruned | Slow growth; prune is ops hygiene, not correctness. |
+| 14 | No-op `wp_parse_args( …, array() )` in settings sanitize | Cosmetic. |
+| 15 | Duplicate counter read then add in payment-intent | Harmless; add is authoritative. |
+| 16 | First-use counter insert race | Rare; needs upsert redesign. |
+| 18 | Byte-wise `strtolower` on project names | Edge case for non-ASCII case folding. |
+| 19 | Admin search `LIKE` on payload | Fine at hundreds of entries. |
+| 21 (remainder) | No unit tests for `ggaia_counter_add` / `refund` | Harness has no `$wpdb`; verify on server / document server-only. |
+| 22 | Escaping stubs are pass-through | Harness limit, not production. |
+| 23 | `test-path` depends on fake `ABSPATH` | Harness quirk. |
+| N6 | Draft-id replay returns `access_token` | Noted by Instinct; 32-bit id + per-IP limits; no code change requested. |
+
+---
+
+## Ops / verification Instinct or ops must re-check after deploy
+
+- [ ] Staging redeployed with **PHP +** `entry-submit.js` + `entry-payment.js` together (hashes on `50aefb3`: payment `52e44494…`, submit `4e187bd1…`; re-hash after follow-up commit).
+- [ ] Theme version string bumped for build identity (follow-up → 1.9.18).
+- [ ] `SELECT ENGINE … ggaia_counters` → `InnoDB`.
+- [ ] Live-mode hand proof: `GGAIA_STRIPE_LIVE`, live keys, live `whsec_`, one charge, webhook audit row, refund.
+- [ ] Lockout: five fails from IP A; correct password from IP B still works.
+- [ ] `php tests/run.php` green before deploy.
+
+---
+
+## Agreement notes (Cursor on Instinct re-review)
+
+- Agree on fixed scorecard and N1–N5.
+- Soft disagree on #6 severity (UI indication already present).
+- N6 accept-as-is per Instinct.

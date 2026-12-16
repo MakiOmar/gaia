@@ -137,17 +137,26 @@ refused unless they start with `sk_test_` / `pk_test_`, amounts come from the st
 entry, and the webhook is authenticated by its signature and is idempotent. Live
 events (`livemode: true`) are refused while live mode is off. **Go-live:** set
 `define( 'GGAIA_STRIPE_LIVE', true );` in `wp-config.php`, put `sk_live_` / `pk_live_`
-keys in those same constants, keep `ggaia_stripe_enable` on, and point the live
-Stripe webhook at the same endpoint. Leaving live keys in place with
-`GGAIA_STRIPE_LIVE` off logs a security line and shows an admin notice. Client
-IP for rate limits comes from `REMOTE_ADDR` unless that address is listed in
-`GGAIA_TRUSTED_PROXIES` (comma-separated IPs or CIDRs, or the `ggaia_trusted_proxies`
-filter); only then are `X-Forwarded-For` / `CF-Connecting-IP` consulted. The admin
-has a login rate limiter, closed enumeration, disabled XML-RPC and application
-passwords, and a small set of security headers. The theme does not send a
-Content-Security-Policy (set that at the host or CDN; when Stripe payments are on,
-allow `https://js.stripe.com` and Stripe’s API). Nothing in the theme writes SQL
-without `prepare()`.
+keys in those same constants, replace `GGAIA_STRIPE_WEBHOOK_SECRET` with the live
+endpoint’s `whsec_` signing secret (and `GGAIA_STRIPE_WEBHOOK_SECRET_PREVIOUS` if
+rotating), keep `ggaia_stripe_enable` on, and point the live Stripe webhook at the
+same endpoint. Leaving live keys in place with `GGAIA_STRIPE_LIVE` off logs a
+security line (at most once an hour) and shows an admin notice. **Deploy:** ship the
+PHP theme together with `assets/js/entry-submit.js` and `assets/js/entry-payment.js`;
+a server that gets new PHP without those JS files refuses every submission. Enqueued
+URLs already use `filemtime`, so browsers pick up changed JS once the files are on
+disk. Client IP for rate limits comes from `REMOTE_ADDR` unless that address is
+listed in `GGAIA_TRUSTED_PROXIES` (comma-separated IPs or CIDRs, or the
+`ggaia_trusted_proxies` filter); only then are `X-Forwarded-For` /
+`CF-Connecting-IP` consulted. The admin has a login rate limiter, closed
+enumeration, disabled XML-RPC and application passwords, and a small set of
+security headers. The theme does not send a Content-Security-Policy (set that at
+the host or CDN; when Stripe payments are on, allow `https://js.stripe.com` and
+Stripe’s API). Nothing in the theme writes SQL without `prepare()`.
+
+Counter rate limits (`ggaia_counter_add` / `ggaia_counter_refund`) rely on InnoDB
+transactions and are not covered by the unit suite (no database stub). Confirm on
+the server that `wp_ggaia_counters` is InnoDB after deploy.
 
 ## Tests
 

@@ -362,14 +362,17 @@ function ggaia_stripe_live_keys_while_test(): bool {
 add_action( 'admin_init', 'ggaia_stripe_warn_live_keys_misconfig' );
 
 /**
- * Log and surface a one-time admin notice when live keys sit under test mode.
+ * Log (at most once an hour) and surface an admin notice when live keys sit under test mode.
  */
 function ggaia_stripe_warn_live_keys_misconfig(): void {
 	if ( ! ggaia_stripe_live_keys_while_test() ) {
 		return;
 	}
 
-	ggaia_log_security( 'stripe misconfig: live keys present while GGAIA_STRIPE_LIVE is off' );
+	if ( false === get_transient( 'ggaia_stripe_live_keys_logged' ) ) {
+		ggaia_log_security( 'stripe misconfig: live keys present while GGAIA_STRIPE_LIVE is off' );
+		set_transient( 'ggaia_stripe_live_keys_logged', 1, HOUR_IN_SECONDS );
+	}
 
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;

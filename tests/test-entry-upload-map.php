@@ -74,3 +74,30 @@ test(
 		assert_true( true === $result );
 	}
 );
+
+test(
+	'refs: flat single-project payload synthesises one ref',
+	static function () {
+		$refs = ggaia_entry_pdf_refs_from_payload( array( 'project' => 'Demo' ), 1 );
+		assert_same( array( '00000001' ), $refs );
+		assert_true( true === ggaia_entry_uploads_match_projects(
+			array( 0 => array( 'name' => 'a.pdf' ) ),
+			1,
+			$refs
+		) );
+	}
+);
+
+test(
+	'refs: pdf_refs win over projects_detail',
+	static function () {
+		$refs = ggaia_entry_pdf_refs_from_payload(
+			array(
+				'pdf_refs'        => array( 'AAAAAAAA' ),
+				'projects_detail' => array( array( 'ref' => 'BBBBBBBB' ) ),
+			),
+			1
+		);
+		assert_same( array( 'AAAAAAAA' ), $refs );
+	}
+);
