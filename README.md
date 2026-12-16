@@ -131,9 +131,15 @@ path. When unset, the theme tries a sibling of the WordPress directory named
 `ggaia-private-entries` and refuses it when that location is still web-reachable. There
 is no uploads fallback. Files use a random 32-character name and a gated download
 handler that needs the capability and a per-entry, per-file nonce.
-Payments are Stripe test-mode only: keys come from constants or filters and are
+Payments use Stripe. By default the theme is test-mode only: keys come from
+`GGAIA_STRIPE_TEST_SECRET` / `GGAIA_STRIPE_TEST_PUBLISHABLE` (or filters) and are
 refused unless they start with `sk_test_` / `pk_test_`, amounts come from the stored
-entry, and the webhook is authenticated by its signature and is idempotent. Client
+entry, and the webhook is authenticated by its signature and is idempotent. Live
+events (`livemode: true`) are refused while live mode is off. **Go-live:** set
+`define( 'GGAIA_STRIPE_LIVE', true );` in `wp-config.php`, put `sk_live_` / `pk_live_`
+keys in those same constants, keep `ggaia_stripe_enable` on, and point the live
+Stripe webhook at the same endpoint. Leaving live keys in place with
+`GGAIA_STRIPE_LIVE` off logs a security line and shows an admin notice. Client
 IP for rate limits comes from `REMOTE_ADDR` unless that address is listed in
 `GGAIA_TRUSTED_PROXIES` (comma-separated IPs or CIDRs, or the `ggaia_trusted_proxies`
 filter); only then are `X-Forwarded-For` / `CF-Connecting-IP` consulted. The admin

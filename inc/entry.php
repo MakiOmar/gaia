@@ -141,43 +141,67 @@ function ggaia_enqueue_entry(): void {
 }
 
 /**
- * Stripe, test mode only, switched off until launch.
+ * Whether live Stripe charges are enabled.
  *
- * The secret comes from a constant or filter, never from the database, and it is
- * refused unless it is a test key: there is no path here that can charge a live card.
- * The UI keeps the design's disabled button until both the key and the switch exist.
+ * Off by default. Set GGAIA_STRIPE_LIVE to true in wp-config.php at go-live, and put
+ * live keys in the existing Stripe constants. While this is false, only test keys are
+ * accepted and livemode events are refused.
+ *
+ * @return bool
+ */
+function ggaia_stripe_is_live(): bool {
+	$live = defined( 'GGAIA_STRIPE_LIVE' ) && GGAIA_STRIPE_LIVE;
+
+	return (bool) apply_filters( 'ggaia_stripe_live', $live );
+}
+
+/**
+ * Raw secret from the constant/filter before the mode prefix check.
+ *
+ * @return string
+ */
+function ggaia_stripe_raw_secret(): string {
+	$key = defined( 'GGAIA_STRIPE_TEST_SECRET' ) ? (string) GGAIA_STRIPE_TEST_SECRET : '';
+
+	return (string) apply_filters( 'ggaia_stripe_test_secret', $key );
+}
+
+/**
+ * Raw publishable key from the constant/filter before the mode prefix check.
+ *
+ * @return string
+ */
+function ggaia_stripe_raw_publishable(): string {
+	$key = defined( 'GGAIA_STRIPE_TEST_PUBLISHABLE' ) ? (string) GGAIA_STRIPE_TEST_PUBLISHABLE : '';
+
+	return (string) apply_filters( 'ggaia_stripe_test_publishable', $key );
+}
+
+/**
+ * The Stripe secret for the current mode.
+ *
+ * Test mode accepts sk_test_ only; live mode accepts sk_live_ only. The UI keeps the
+ * design's disabled button until both the key and the enable switch exist.
  *
  * @return string
  */
 function ggaia_stripe_test_secret(): string {
-	$key = defined( 'GGAIA_STRIPE_TEST_SECRET' ) ? (string) GGAIA_STRIPE_TEST_SECRET : '';
-	$key = (string) apply_filters( 'ggaia_stripe_test_secret', $key );
+	$key    = ggaia_stripe_raw_secret();
+	$prefix = ggaia_stripe_is_live() ? 'sk_live_' : 'sk_test_';
 
-	return 0 === strpos( $key, 'sk_test_' ) ? $key : '';
+	return 0 === strpos( $key, $prefix ) ? $key : '';
 }
 
 /**
- * The test publishable key. Public by design, but still refused unless it is a
- * test key, so a live key can never reach the page.
+ * The publishable key for the current mode.
  *
  * @return string
  */
 function ggaia_stripe_test_publishable(): string {
-	$key = defined( 'GGAIA_STRIPE_TEST_PUBLISHABLE' ) ? (string) GGAIA_STRIPE_TEST_PUBLISHABLE : '';
-	$key = (string) apply_filters( 'ggaia_stripe_test_publishable', $key );
+	$key    = ggaia_stripe_raw_publishable();
+	$prefix = ggaia_stripe_is_live() ? 'pk_live_' : 'pk_test_';
 
-	return 0 === strpos( $key, 'pk_test_' ) ? $key : '';
-}
-
-/**
- * The webhook signing secret.
- *
- * @return string
- */
-function ggaia_stripe_webhook_secret(): string {
-	$secrets = ggaia_stripe_webhook_secrets();
-
-	return $secrets[0] ?? '';
+	return 0 === strpos( $key, $prefix ) ? $key : '';
 }
 
 /**
@@ -222,7 +246,10 @@ function ggaia_stripe_webhook_secrets(): array {
  * @return bool
  */
 function ggaia_stripe_event_matches_entry( array $intent, array $entry ): bool {
-	if ( ! empty( $intent['livemode'] ) ) {
+	$livemode = ! empty( $intent['livemode'] );
+
+	// Live events only count when live mode is on; test events only when it is off.
+	if ( $livemode !== ggaia_stripe_is_live() ) {
 		return false;
 	}
 
@@ -314,6 +341,96 @@ function ggaia_stripe_signature_valid( string $payload, string $timestamp, array
  */
 function ggaia_entry_payment_available(): bool {
 	return '' !== ggaia_stripe_test_secret() && '' !== ggaia_stripe_test_publishable() && (bool) apply_filters( 'ggaia_stripe_enable', false );
+}
+
+/**
+ * Whether configured Stripe keys look live while live mode is still off.
+ *
+ * @return bool
+ */
+function ggaia_stripe_live_keys_while_test(): bool {
+	if ( ggaia_stripe_is_live() ) {
+		return false;
+	}
+
+	$secret = ggaia_stripe_raw_secret();
+	$pub    = ggaia_stripe_raw_publishable();
+
+	return 0 === strpos( $secret, 'sk_live_' ) || 0 === strpos( $pub, 'pk_live_' );
+}
+
+add_action( 'admin_init', 'ggaia_stripe_warn_live_keys_misconfig' );
+
+/**
+ * Log and surface a one-time admin notice when live keys sit under test mode.
+ */
+function ggaia_stripe_warn_live_keys_misconfig(): void {
+	if ( ! ggaia_stripe_live_keys_while_test() ) {
+		return;
+	}
+
+	ggaia_log_security( 'stripe misconfig: live keys present while GGAIA_STRIPE_LIVE is off' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	add_action( 'admin_notices', 'ggaia_stripe_live_keys_notice' );
+}
+
+/**
+ * Admin notice for live keys under test mode.
+ */
+function ggaia_stripe_live_keys_notice(): void {
+	echo '<div class="notice notice-error"><p>';
+	echo esc_html__( 'Stripe live keys are configured but GGAIA_STRIPE_LIVE is off, so payments stay in test mode and live events are ignored. Set GGAIA_STRIPE_LIVE to true at go-live, or replace the keys with sk_test_ / pk_test_ values.', 'ggaia' );
+	echo '</p></div>';
+}
+
+/**
+ * Mark an entry paid once, and write one audit row naming the route that did it.
+ *
+ * Safe to call again: an already-paid entry is unchanged and gets no second audit.
+ *
+ * @param int    $id        Entry id.
+ * @param string $intent_id Stripe PaymentIntent id.
+ * @param string $route     webhook|reconcile|intent_reuse.
+ * @return bool True when this call performed the transition.
+ */
+function ggaia_entry_mark_paid( int $id, string $intent_id, string $route ): bool {
+	global $wpdb;
+
+	$id        = (int) $id;
+	$intent_id = sanitize_text_field( $intent_id );
+	$route     = sanitize_key( $route );
+
+	if ( $id < 1 || '' === $intent_id ) {
+		return false;
+	}
+
+	$table = ggaia_entries_table();
+	$paid  = current_time( 'mysql' );
+
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"UPDATE {$table} SET status = %s, payment_intent = %s, paid_at = %s WHERE id = %d AND status <> %s",
+			'paid',
+			$intent_id,
+			$paid,
+			$id,
+			'paid'
+		)
+	);
+
+	if ( (int) $wpdb->rows_affected < 1 ) {
+		return false;
+	}
+
+	if ( function_exists( 'ggaia_audit' ) ) {
+		ggaia_audit( 'entry_marked_paid', 'entry', $id, '', 'paid via ' . $route . ' (' . $intent_id . ')' );
+	}
+
+	return true;
 }
 
 /**
@@ -513,15 +630,7 @@ function ggaia_create_payment_intent( WP_REST_Request $request ) {
 				$status = (string) ( $body['status'] ?? '' );
 
 				if ( 'succeeded' === $status ) {
-					$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$wpdb->prepare(
-							"UPDATE {$table} SET status = %s, paid_at = %s WHERE id = %d AND status <> %s",
-							'paid',
-							current_time( 'mysql' ),
-							$id,
-							'paid'
-						)
-					);
+					ggaia_entry_mark_paid( $id, (string) $entry['payment_intent'], 'intent_reuse' );
 
 					return new WP_REST_Response(
 						array(
@@ -695,16 +804,7 @@ function ggaia_handle_stripe_webhook( WP_REST_Request $request ) {
 			return new WP_REST_Response( array( 'received' => true, 'ignored' => 'mismatch' ), 200 );
 		}
 
-		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"UPDATE {$table} SET status = %s, payment_intent = %s, paid_at = %s WHERE id = %d AND status <> %s",
-				'paid',
-				$intent_id,
-				current_time( 'mysql' ),
-				$id,
-				'paid'
-			)
-		);
+		ggaia_entry_mark_paid( $id, $intent_id, 'webhook' );
 
 		return new WP_REST_Response( array( 'received' => true, 'status' => 'paid' ), 200 );
 	}
@@ -779,16 +879,25 @@ function ggaia_entry_category_routes(): array {
 }
 
 /**
+ * Form route labels mapped to entry_route term slugs.
+ *
+ * @return array<string, string>
+ */
+function ggaia_entry_route_map(): array {
+	return array(
+		'Solution providers' => 'solution-providers',
+		'Implementers'       => 'implementers',
+	);
+}
+
+/**
  * Route label on the form → term slug on the category.
  *
  * @param string $label Form route label.
  * @return string
  */
 function ggaia_entry_route_slug( string $label ): string {
-	$map = array(
-		'Solution providers' => 'solution-providers',
-		'Implementers'       => 'implementers',
-	);
+	$map = ggaia_entry_route_map();
 
 	return $map[ $label ] ?? '';
 }
@@ -832,7 +941,7 @@ function ggaia_entry_normalize_project_raw( array $raw ): array {
  * @return array|WP_Error
  */
 function ggaia_entry_validate_one_project( array $raw, array $cat_routes, array &$names, int $index ) {
-	$routes = array( 'Solution providers', 'Implementers' );
+	$routes = array_keys( ggaia_entry_route_map() );
 	$route  = (string) $raw['route'];
 
 	if ( ! in_array( $route, $routes, true ) ) {

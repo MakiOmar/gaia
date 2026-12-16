@@ -78,7 +78,7 @@ test(
 );
 
 test(
-	'stripe: match refuses livemode true',
+	'stripe: match refuses livemode true when live mode is off',
 	static function () {
 		$entry  = array( 'id' => 12, 'total' => 599, 'payment_intent' => 'pi_abc' );
 		$intent = array(
@@ -89,7 +89,65 @@ test(
 			'metadata' => array( 'entry_id' => '12' ),
 		);
 
+		assert_false( ggaia_stripe_is_live() );
 		assert_false( ggaia_stripe_event_matches_entry( $intent, $entry ) );
+	}
+);
+
+test(
+	'stripe: match accepts livemode true when live mode is on',
+	static function () {
+		$GLOBALS['ggaia_stub']['filters']['ggaia_stripe_live'] = array(
+			array(
+				'callback' => static function () {
+					return true;
+				},
+				'priority' => 10,
+				'args'     => 1,
+			),
+		);
+
+		$entry  = array( 'id' => 12, 'total' => 599, 'payment_intent' => 'pi_abc' );
+		$intent = array(
+			'id'       => 'pi_abc',
+			'amount'   => 59900,
+			'currency' => 'usd',
+			'livemode' => true,
+			'metadata' => array( 'entry_id' => '12' ),
+		);
+
+		assert_true( ggaia_stripe_is_live() );
+		assert_true( ggaia_stripe_event_matches_entry( $intent, $entry ) );
+
+		unset( $GLOBALS['ggaia_stub']['filters']['ggaia_stripe_live'] );
+	}
+);
+
+test(
+	'stripe: match refuses livemode false when live mode is on',
+	static function () {
+		$GLOBALS['ggaia_stub']['filters']['ggaia_stripe_live'] = array(
+			array(
+				'callback' => static function () {
+					return true;
+				},
+				'priority' => 10,
+				'args'     => 1,
+			),
+		);
+
+		$entry  = array( 'id' => 12, 'total' => 599, 'payment_intent' => 'pi_abc' );
+		$intent = array(
+			'id'       => 'pi_abc',
+			'amount'   => 59900,
+			'currency' => 'usd',
+			'livemode' => false,
+			'metadata' => array( 'entry_id' => '12' ),
+		);
+
+		assert_false( ggaia_stripe_event_matches_entry( $intent, $entry ) );
+
+		unset( $GLOBALS['ggaia_stub']['filters']['ggaia_stripe_live'] );
 	}
 );
 

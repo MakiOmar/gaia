@@ -35,6 +35,7 @@
   };
 
   const projectPayload = (p) => ({
+    ref: p.ref || '',
     route: p.route || '',
     category: p.category || '',
     project: p.project || '',
@@ -54,6 +55,7 @@
     const common = data.common || {};
 
     return {
+      draft_id: data.id || '',
       organization: common.organization || value('organization'),
       country: common.country || value('country'),
       city: common.city || value('city'),
@@ -69,7 +71,8 @@
       phone: common.phone || value('phone'),
       alternate: common.alternate || value('alternate'),
       channel: common.channel || value('channel'),
-      projects_detail: projects.map(projectPayload)
+      projects_detail: projects.map(projectPayload),
+      pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase())
     };
   };
 
@@ -113,7 +116,7 @@
       if (!entry) {
         const body = new FormData();
         body.append('payload', JSON.stringify(payload()));
-        files.forEach((file, i) => body.append('pdf[]', file, file.name || ('project-' + (i + 1) + '.pdf')));
+        files.forEach((file, i) => body.append('pdf_' + i, file, file.name || ('project-' + (i + 1) + '.pdf')));
         // Same honeypot as the submit path: the control has to travel on both.
         body.append('ggaia_hp', (document.getElementById('ggaia_hp') || {}).value || '');
 

@@ -301,20 +301,55 @@ function ggaia_guard_key_date_role( int $post_id, $post ): void {
 
 		if ( $other_id < $post_id ) {
 			delete_post_meta( $post_id, 'role' );
-			add_settings_error(
-				'ggaia_cycle',
-				'ggaia_duplicate_role',
+			ggaia_key_date_notice(
 				sprintf(
 					/* translators: %s: key date title. */
 					__( 'That role is already owned by “%s”, so it was cleared on this date.', 'ggaia' ),
 					get_the_title( $other_id )
-				),
-				'error'
+				)
 			);
-			set_transient( 'settings_errors', get_settings_errors(), 30 );
 			return;
 		}
 	}
+}
+
+/**
+ * Queue a one-shot admin notice for the user who just saved a key date.
+ *
+ * @param string $message Message text.
+ */
+function ggaia_key_date_notice( string $message ): void {
+	$user_id = get_current_user_id();
+
+	if ( $user_id < 1 || '' === $message ) {
+		return;
+	}
+
+	set_transient( 'ggaia_key_date_notice_' . $user_id, $message, 60 );
+}
+
+add_action( 'admin_notices', 'ggaia_key_date_notice_render' );
+
+/**
+ * Show and clear a pending key-date notice for the current admin.
+ */
+function ggaia_key_date_notice_render(): void {
+	$user_id = get_current_user_id();
+
+	if ( $user_id < 1 ) {
+		return;
+	}
+
+	$key     = 'ggaia_key_date_notice_' . $user_id;
+	$message = get_transient( $key );
+
+	if ( ! is_string( $message ) || '' === $message ) {
+		return;
+	}
+
+	delete_transient( $key );
+
+	echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
 }
 
 /**

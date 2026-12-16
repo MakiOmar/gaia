@@ -17,10 +17,13 @@ const GGAIA_LOGIN_WINDOW       = 900; // 15 minutes.
 add_filter( 'authenticate', 'ggaia_login_rate_limit', 1, 3 );
 
 /**
- * Refuse a sign-in attempt once an IP or a username has failed too often.
+ * Refuse a sign-in attempt once this address (or this username from this address)
+ * has failed too often.
  *
  * Runs at priority 1, before core password checks. When locked out, the core
- * authenticators are removed for this request so a correct password cannot log in.
+ * authenticators are removed for this request so a correct password cannot log in
+ * from the attacking address. Failures against a username from another address do
+ * not block the real owner.
  *
  * @param null|WP_User|WP_Error $user     User or error from earlier filters.
  * @param string                $username Submitted username.
@@ -43,7 +46,7 @@ function ggaia_login_rate_limit( $user, $username, $password ) {
 
 	$ip        = ggaia_client_ip();
 	$ip_hits   = (int) get_transient( ggaia_login_key( 'ip', $ip ) );
-	$user_hits = (int) get_transient( ggaia_login_key( 'user', strtolower( (string) $username ) ) );
+	$user_hits = (int) get_transient( ggaia_login_user_key( (string) $username, $ip ) );
 
 	if ( $ip_hits >= GGAIA_LOGIN_MAX_ATTEMPTS || $user_hits >= GGAIA_LOGIN_MAX_ATTEMPTS ) {
 		ggaia_log_security( 'login blocked after repeated failures', array( 'ip' => $ip ) );
@@ -53,6 +56,7 @@ function ggaia_login_rate_limit( $user, $username, $password ) {
 		remove_filter( 'authenticate', 'wp_authenticate_application_password', 20 );
 
 		// Lets the generic-error filter below pass this one message through.
+		// Also tells the failure counter not to refresh the block TTL.
 		$GLOBALS['ggaia_login_blocked'] = true;
 
 		return new WP_Error(
@@ -71,17 +75,32 @@ function ggaia_login_rate_limit( $user, $username, $password ) {
 add_action( 'wp_login_failed', 'ggaia_count_login_failure' );
 
 /**
- * Count a failed attempt against both the IP and the username.
+ * Count a failed attempt against the IP and the username-from-this-IP pair.
+ *
+ * Attempts the limiter itself already refused do not extend the window.
  *
  * @param string $username Submitted username.
  */
 function ggaia_count_login_failure( $username ): void {
+	if ( ! empty( $GLOBALS['ggaia_login_blocked'] ) ) {
+		return;
+	}
+
 	$ip = ggaia_client_ip();
 
-	foreach ( array( 'ip' => $ip, 'user' => strtolower( (string) $username ) ) as $kind => $value ) {
-		$key  = ggaia_login_key( $kind, $value );
-		$hits = (int) get_transient( $key ) + 1;
+	foreach (
+		array(
+			ggaia_login_key( 'ip', $ip ),
+			ggaia_login_user_key( (string) $username, $ip ),
+		) as $key
+	) {
+		$hits = (int) get_transient( $key );
 
+		if ( $hits >= GGAIA_LOGIN_MAX_ATTEMPTS ) {
+			continue;
+		}
+
+		$hits++;
 		set_transient( $key, $hits, GGAIA_LOGIN_WINDOW );
 
 		if ( $hits === GGAIA_LOGIN_MAX_ATTEMPTS ) {
@@ -93,14 +112,15 @@ function ggaia_count_login_failure( $username ): void {
 add_action( 'wp_login', 'ggaia_clear_login_failures', 10, 2 );
 
 /**
- * A successful sign-in clears the counters.
+ * A successful sign-in clears the counters for this address.
  *
  * @param string  $user_login Login.
  * @param WP_User $user       User.
  */
 function ggaia_clear_login_failures( $user_login, $user ): void {
-	delete_transient( ggaia_login_key( 'ip', ggaia_client_ip() ) );
-	delete_transient( ggaia_login_key( 'user', strtolower( (string) $user_login ) ) );
+	$ip = ggaia_client_ip();
+	delete_transient( ggaia_login_key( 'ip', $ip ) );
+	delete_transient( ggaia_login_user_key( (string) $user_login, $ip ) );
 }
 
 /**
@@ -112,6 +132,17 @@ function ggaia_clear_login_failures( $user_login, $user ): void {
  */
 function ggaia_login_key( string $kind, string $value ): string {
 	return 'ggaia_lgn_' . $kind . '_' . md5( $value );
+}
+
+/**
+ * Username counter scoped to the address that made the attempt.
+ *
+ * @param string $username Submitted username.
+ * @param string $ip       Client IP.
+ * @return string
+ */
+function ggaia_login_user_key( string $username, string $ip ): string {
+	return ggaia_login_key( 'user', strtolower( $username ) . '|' . $ip );
 }
 
 /**

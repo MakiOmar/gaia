@@ -12,12 +12,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const GGAIA_ENTRIES_DB_VERSION = '5';
+const GGAIA_ENTRIES_DB_VERSION = '6';
 const GGAIA_ENTRY_CAP           = 'ggaia_view_entries';
 const GGAIA_ENTRY_DELETE_CAP    = 'ggaia_delete_entries';
-const GGAIA_ENTRY_MAX_PER_HOUR  = 20;
-const GGAIA_ENTRY_BYTES_PER_HOUR = 125829120; // 120 MB.
-const GGAIA_ENTRY_MAX_FAILS     = 40;
+const GGAIA_ENTRY_MAX_PER_HOUR = 20;
+const GGAIA_ENTRY_BYTES_MB     = 120;
+const GGAIA_ENTRY_MAX_FAILS    = 40;
 
 /**
  * The submissions table name.
@@ -85,23 +85,44 @@ function ggaia_maybe_install_entries(): void {
 			pdf_size bigint(20) unsigned NOT NULL DEFAULT 0,
 			video_url varchar(255) NOT NULL DEFAULT '',
 			ip_hash char(64) NOT NULL DEFAULT '',
+			draft_id varchar(20) DEFAULT NULL,
 			PRIMARY KEY  (id),
 			KEY created_at (created_at),
 			KEY email (email),
-			KEY payment_intent (payment_intent)
+			KEY payment_intent (payment_intent),
+			UNIQUE KEY draft_id (draft_id)
 		) {$charset};"
 	);
 
 	$counters = $wpdb->prefix . 'ggaia_counters';
 
+	// InnoDB is required: ggaia_counter_add() uses START TRANSACTION and SELECT FOR UPDATE.
 	dbDelta(
 		"CREATE TABLE {$counters} (
 			counter_key varchar(191) NOT NULL,
 			hits bigint(20) unsigned NOT NULL DEFAULT 0,
 			expires datetime NOT NULL,
 			PRIMARY KEY  (counter_key)
-		) {$charset};"
+		) {$charset} ENGINE=InnoDB;"
 	);
+
+	// Existing installs may still be on MyISAM; force the engine the counters rely on.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$wpdb->query( "ALTER TABLE {$counters} ENGINE=InnoDB" );
+
+	$engine = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->prepare(
+			'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+			$counters
+		)
+	);
+
+	if ( $engine && 'InnoDB' !== $engine ) {
+		ggaia_log_security(
+			'counters table is not InnoDB; rate limits are not atomic under concurrency',
+			array( 'engine' => (string) $engine )
+		);
+	}
 
 	update_option( 'ggaia_entries_db', GGAIA_ENTRIES_DB_VERSION );
 }
@@ -192,6 +213,56 @@ function ggaia_counter_add( string $key, int $amount, int $limit, int $ttl ): bo
 	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 	return true;
+}
+
+/**
+ * Atomically subtract from a rate-limit counter after a failed submission.
+ *
+ * Used to give back an accept slot or byte charge that was taken before storage
+ * failed. Never goes below zero; missing or expired rows are a no-op.
+ *
+ * @param string $key    Counter key.
+ * @param int    $amount Amount to subtract (at least 1).
+ * @return void
+ */
+function ggaia_counter_refund( string $key, int $amount ): void {
+	global $wpdb;
+
+	$key    = substr( $key, 0, 191 );
+	$amount = max( 1, $amount );
+	$table  = ggaia_counters_table();
+	$now    = gmdate( 'Y-m-d H:i:s' );
+
+	$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+	$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare( "SELECT hits, expires FROM {$table} WHERE counter_key = %s FOR UPDATE", $key ),
+		ARRAY_A
+	);
+
+	if ( ! $row || (string) $row['expires'] <= $now ) {
+		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		return;
+	}
+
+	$new_hits = max( 0, (int) $row['hits'] - $amount );
+
+	$ok = false !== $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$table,
+		array( 'hits' => $new_hits ),
+		array( 'counter_key' => $key ),
+		array( '%d' ),
+		array( '%s' )
+	);
+
+	if ( ! $ok ) {
+		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		return;
+	}
+
+	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /**
@@ -382,36 +453,15 @@ function ggaia_entry_files_from_row( array $entry ): array {
 }
 
 /**
- * Normalize uploaded PDF fields into a list of one $_FILES-shaped array each.
+ * Normalize uploaded PDF fields into a map of project index → $_FILES-shaped array.
+ *
+ * Prefers explicit pdf_0, pdf_1, … keys so each file is tied to a project index.
+ * Falls back to a legacy pdf[] list as sequential indices.
  *
  * @param array $files From WP_REST_Request::get_file_params().
  * @return array<int, array>
  */
 function ggaia_entry_uploaded_pdfs( array $files ): array {
-	if ( isset( $files['pdf'] ) && is_array( $files['pdf'] ) ) {
-		$pdf = $files['pdf'];
-
-		if ( isset( $pdf['tmp_name'] ) && is_array( $pdf['tmp_name'] ) ) {
-			$out = array();
-
-			foreach ( $pdf['tmp_name'] as $i => $tmp ) {
-				$out[] = array(
-					'name'     => $pdf['name'][ $i ] ?? '',
-					'type'     => $pdf['type'][ $i ] ?? '',
-					'tmp_name' => $tmp,
-					'error'    => $pdf['error'][ $i ] ?? UPLOAD_ERR_NO_FILE,
-					'size'     => $pdf['size'][ $i ] ?? 0,
-				);
-			}
-
-			return $out;
-		}
-
-		if ( ! empty( $pdf['tmp_name'] ) ) {
-			return array( $pdf );
-		}
-	}
-
 	$out = array();
 
 	foreach ( $files as $key => $file ) {
@@ -425,10 +475,111 @@ function ggaia_entry_uploaded_pdfs( array $files ): array {
 	if ( $out ) {
 		ksort( $out );
 
-		return array_values( $out );
+		return $out;
+	}
+
+	if ( isset( $files['pdf'] ) && is_array( $files['pdf'] ) ) {
+		$pdf = $files['pdf'];
+
+		if ( isset( $pdf['tmp_name'] ) && is_array( $pdf['tmp_name'] ) ) {
+			foreach ( $pdf['tmp_name'] as $i => $tmp ) {
+				$out[ (int) $i ] = array(
+					'name'     => $pdf['name'][ $i ] ?? '',
+					'type'     => $pdf['type'][ $i ] ?? '',
+					'tmp_name' => $tmp,
+					'error'    => $pdf['error'][ $i ] ?? UPLOAD_ERR_NO_FILE,
+					'size'     => $pdf['size'][ $i ] ?? 0,
+				);
+			}
+
+			ksort( $out );
+
+			return $out;
+		}
+
+		if ( ! empty( $pdf['tmp_name'] ) ) {
+			return array( 0 => $pdf );
+		}
 	}
 
 	return array();
+}
+
+/**
+ * Whether uploaded PDFs line up 1:1 with the project list by index and ref.
+ *
+ * @param array    $uploads Keyed by project index.
+ * @param int      $needed  Project count.
+ * @param string[] $refs    Project refs in the same order as projects_detail.
+ * @return true|WP_Error
+ */
+function ggaia_entry_uploads_match_projects( array $uploads, int $needed, array $refs ) {
+	if ( $needed < 1 || count( $uploads ) !== $needed || count( $refs ) !== $needed ) {
+		return new WP_Error(
+			'ggaia_no_file',
+			__( 'Attach one evidence PDF for each project before submitting.', 'ggaia' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	for ( $i = 0; $i < $needed; $i++ ) {
+		if ( ! isset( $uploads[ $i ] ) ) {
+			return new WP_Error(
+				'ggaia_no_file',
+				__( 'Attach one evidence PDF for each project before submitting.', 'ggaia' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$ref = (string) ( $refs[ $i ] ?? '' );
+
+		if ( ! preg_match( '/^[A-F0-9]{8}$/', $ref ) ) {
+			return new WP_Error(
+				'ggaia_bad_payload',
+				__( 'The entry did not arrive intact. Reload the page and try again.', 'ggaia' ),
+				array( 'status' => 400 )
+			);
+		}
+	}
+
+	return true;
+}
+
+/**
+ * Normalize a client draft id (APP-XXXXXXXX) for storage, or '' when invalid.
+ *
+ * @param mixed $raw Raw value.
+ * @return string
+ */
+function ggaia_entry_normalize_draft_id( $raw ): string {
+	$id = strtoupper( trim( (string) $raw ) );
+
+	return preg_match( '/^APP-[A-F0-9]{8}$/', $id ) ? $id : '';
+}
+
+/**
+ * Find an entry previously stored for this draft id.
+ *
+ * @param string $draft_id Normalized APP-XXXXXXXX value.
+ * @return array|null
+ */
+function ggaia_entry_by_draft_id( string $draft_id ): ?array {
+	global $wpdb;
+
+	if ( '' === $draft_id ) {
+		return null;
+	}
+
+	$table = ggaia_entries_table();
+	$row   = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"SELECT id, status, total, access_token FROM {$table} WHERE draft_id = %s LIMIT 1",
+			$draft_id
+		),
+		ARRAY_A
+	);
+
+	return is_array( $row ) ? $row : null;
 }
 
 add_action( 'rest_api_init', 'ggaia_register_entry_route' );
@@ -623,6 +774,25 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		return new WP_Error( 'ggaia_spam', __( 'Your entry could not be accepted. Reload the page and try again.', 'ggaia' ), array( 'status' => 400 ) );
 	}
 
+	$draft_id = ggaia_entry_normalize_draft_id( $payload['draft_id'] ?? '' );
+
+	if ( '' !== $draft_id ) {
+		$existing = ggaia_entry_by_draft_id( $draft_id );
+
+		if ( $existing ) {
+			return new WP_REST_Response(
+				array(
+					'id'        => (int) $existing['id'],
+					'reference' => 'GGAIA-' . str_pad( (string) $existing['id'], 4, '0', STR_PAD_LEFT ),
+					'status'    => (string) $existing['status'],
+					'total'     => (int) $existing['total'],
+					'token'     => (string) $existing['access_token'],
+				),
+				200
+			);
+		}
+	}
+
 	$valid = ggaia_entry_validate_submission( $payload );
 
 	if ( is_wp_error( $valid ) ) {
@@ -631,14 +801,26 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 
 	$uploads = ggaia_entry_uploaded_pdfs( $request->get_file_params() );
 	$needed  = (int) $valid['project_count'];
+	$refs    = array();
 
-	if ( count( $uploads ) !== $needed ) {
-		return new WP_Error(
-			'ggaia_no_file',
-			__( 'Attach one evidence PDF for each project before submitting.', 'ggaia' ),
-			array( 'status' => 400 )
-		);
+	if ( isset( $payload['pdf_refs'] ) && is_array( $payload['pdf_refs'] ) ) {
+		foreach ( $payload['pdf_refs'] as $ref ) {
+			$refs[] = strtoupper( (string) $ref );
+		}
+	} elseif ( ! empty( $payload['projects_detail'] ) && is_array( $payload['projects_detail'] ) ) {
+		// Older clients without pdf_refs: refuse rather than guess by position alone.
+		foreach ( $payload['projects_detail'] as $item ) {
+			$refs[] = isset( $item['ref'] ) ? strtoupper( (string) $item['ref'] ) : '';
+		}
 	}
+
+	$aligned = ggaia_entry_uploads_match_projects( $uploads, $needed, $refs );
+
+	if ( is_wp_error( $aligned ) ) {
+		return $aligned;
+	}
+
+	ksort( $uploads );
 
 	foreach ( $uploads as $pdf ) {
 		$check = ggaia_entry_validate_upload( $pdf );
@@ -654,7 +836,7 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		$size += (int) ( $pdf['size'] ?? 0 );
 	}
 
-	$budget_mb  = ggaia_entry_limit( 'entry_bytes_mb', 120 );
+	$budget_mb  = ggaia_entry_limit( 'entry_bytes_mb', GGAIA_ENTRY_BYTES_MB );
 	$budget     = $budget_mb * 1024 * 1024;
 	$budget_key = 'ggaia_bytes_' . md5( ggaia_client_ip() );
 	$accept_key = ggaia_entry_rate_key();
@@ -676,7 +858,10 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		);
 	}
 
+	$bytes_charged = false;
+
 	if ( $size > 0 && ! ggaia_counter_add( $budget_key, $size, $budget, HOUR_IN_SECONDS ) ) {
+		ggaia_counter_refund( $accept_key, 1 );
 		ggaia_log_security( 'entry refused: byte budget', array( 'ip' => ggaia_client_ip() ) );
 
 		return new WP_Error(
@@ -691,11 +876,19 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		);
 	}
 
+	$bytes_charged = $size > 0;
+
 	ggaia_note_limited_ip();
 
 	$dir = ggaia_entries_dir();
 
 	if ( '' === $dir ) {
+		ggaia_counter_refund( $accept_key, 1 );
+
+		if ( $bytes_charged ) {
+			ggaia_counter_refund( $budget_key, $size );
+		}
+
 		ggaia_log_security( 'entry failed: no private directory' );
 
 		return new WP_Error( 'ggaia_storage', __( 'We could not store the file. Try again in a moment.', 'ggaia' ), array( 'status' => 500 ) );
@@ -703,12 +896,18 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 
 	$stored_files = array();
 
-	foreach ( $uploads as $pdf ) {
+	foreach ( $uploads as $index => $pdf ) {
 		$stored = wp_generate_password( 32, false, false ) . '.pdf';
 
 		if ( ! move_uploaded_file( $pdf['tmp_name'], $dir . '/' . $stored ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 			foreach ( $stored_files as $prior ) {
 				@unlink( $dir . '/' . $prior['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+			}
+
+			ggaia_counter_refund( $accept_key, 1 );
+
+			if ( $bytes_charged ) {
+				ggaia_counter_refund( $budget_key, $size );
 			}
 
 			ggaia_log_security( 'entry failed: move_uploaded_file' );
@@ -722,6 +921,7 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 			'path' => $stored,
 			'name' => sanitize_file_name( (string) $pdf['name'] ),
 			'size' => (int) $pdf['size'],
+			'ref'  => (string) ( $refs[ (int) $index ] ?? '' ),
 		);
 	}
 
@@ -757,6 +957,7 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		'pdf_size'     => $first['size'],
 		'video_url'    => (string) ( $valid['video'] ?? '' ),
 		'ip_hash'      => hash( 'sha256', ggaia_client_ip() . wp_salt( 'auth' ) ),
+		'draft_id'     => '' !== $draft_id ? $draft_id : null,
 	);
 
 	$inserted = $wpdb->insert( ggaia_entries_table(), $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -764,6 +965,36 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 	if ( ! $inserted ) {
 		foreach ( $stored_files as $file ) {
 			@unlink( $dir . '/' . $file['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		}
+
+		// A parallel retry with the same draft id may have won the unique key.
+		if ( '' !== $draft_id ) {
+			$existing = ggaia_entry_by_draft_id( $draft_id );
+
+			if ( $existing ) {
+				ggaia_counter_refund( $accept_key, 1 );
+
+				if ( $bytes_charged ) {
+					ggaia_counter_refund( $budget_key, $size );
+				}
+
+				return new WP_REST_Response(
+					array(
+						'id'        => (int) $existing['id'],
+						'reference' => 'GGAIA-' . str_pad( (string) $existing['id'], 4, '0', STR_PAD_LEFT ),
+						'status'    => (string) $existing['status'],
+						'total'     => (int) $existing['total'],
+						'token'     => (string) $existing['access_token'],
+					),
+					200
+				);
+			}
+		}
+
+		ggaia_counter_refund( $accept_key, 1 );
+
+		if ( $bytes_charged ) {
+			ggaia_counter_refund( $budget_key, $size );
 		}
 
 		ggaia_log_security( 'entry failed: db insert' );
@@ -1413,20 +1644,7 @@ function ggaia_reconcile_entries(): array {
 				continue;
 			}
 
-			// Only ever upward: a paid entry is never touched again.
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$table,
-				array(
-					'status'  => 'paid',
-					'paid_at' => current_time( 'mysql' ),
-				),
-				array( 'id' => $id, 'status' => 'awaiting_payment' ),
-				array( '%s', '%s' ),
-				array( '%d', '%s' )
-			);
-
-			if ( $wpdb->rows_affected > 0 ) {
-				ggaia_audit( 'entry_marked_paid', 'entry', $id, 'awaiting_payment', 'paid (' . $intent . ')' );
+			if ( ggaia_entry_mark_paid( $id, $intent, 'reconcile' ) ) {
 				ggaia_log_security( 'entry reconciled to paid', array( 'entry' => $id ) );
 			}
 
@@ -1666,7 +1884,7 @@ function ggaia_limits_panel(): void {
 	$ips      = ggaia_limited_ips();
 	$accepted = ggaia_entry_limit( 'entry_max_per_hour', GGAIA_ENTRY_MAX_PER_HOUR );
 	$rejected = ggaia_entry_limit( 'entry_max_fails', GGAIA_ENTRY_MAX_FAILS );
-	$megs     = ggaia_entry_limit( 'entry_bytes_mb', 60 );
+	$megs     = ggaia_entry_limit( 'entry_bytes_mb', GGAIA_ENTRY_BYTES_MB );
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice.
 	$cleared = isset( $_GET['ggaia_cleared'] ) ? sanitize_text_field( wp_unslash( $_GET['ggaia_cleared'] ) ) : '';
 	?>
