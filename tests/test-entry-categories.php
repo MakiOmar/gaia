@@ -93,3 +93,39 @@ test(
 		assert_contains( 'if(routeLabel===el(\'route\').value)', $js );
 	}
 );
+
+test(
+	'form categories: tags in the title are stripped',
+	static function () {
+		stub_reset();
+		stub_form_category( 1, 'products-platforms', 'Products <b>and</b> Platforms', 'solution-providers' );
+
+		$list = ggaia_entry_form_categories();
+
+		assert_same( 1, count( $list ) );
+		assert_same( 'Products and Platforms', $list[0][1] );
+	}
+);
+
+test(
+	'category label: snapshot wins, empty snapshot keeps the slug',
+	static function () {
+		assert_same( 'Generative AI Products & Platforms', ggaia_entry_category_label( 'products-platforms', 'Generative AI Products & Platforms' ) );
+		assert_same( 'products-platforms', ggaia_entry_category_label( 'products-platforms', '' ) );
+		assert_same( 'products-platforms', ggaia_entry_category_label( 'products-platforms' ) );
+	}
+);
+
+test(
+	'admin list and notification email show the category snapshot',
+	static function () {
+		$php = (string) file_get_contents( GGAIA_DIR . '/inc/submissions.php' );
+
+		assert_contains( 'category_name varchar(190)', $php );
+		assert_contains( "'category_name' => (string) ( \$valid['category_name'] ?? '' )", $php );
+		assert_contains( 'ggaia_entry_category_label(', $php );
+		assert_contains( '(string) $row[\'category\'], (string) ( $row[\'category_name\'] ?? \'\' )', $php );
+		assert_contains( '(string) ( $project[\'category\'] ?? \'\' ),', $php );
+		assert_contains( '(string) ( $project[\'category_name\'] ?? \'\' )', $php );
+	}
+);

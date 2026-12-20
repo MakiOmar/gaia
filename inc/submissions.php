@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const GGAIA_ENTRIES_DB_VERSION = '6';
+const GGAIA_ENTRIES_DB_VERSION = '7';
 const GGAIA_ENTRY_CAP           = 'ggaia_view_entries';
 const GGAIA_ENTRY_DELETE_CAP    = 'ggaia_delete_entries';
 const GGAIA_ENTRY_MAX_PER_HOUR = 20;
@@ -76,6 +76,7 @@ function ggaia_maybe_install_entries(): void {
 			email varchar(190) NOT NULL DEFAULT '',
 			route varchar(60) NOT NULL DEFAULT '',
 			category varchar(190) NOT NULL DEFAULT '',
+			category_name varchar(190) NOT NULL DEFAULT '',
 			projects int NOT NULL DEFAULT 1,
 			early tinyint(1) NOT NULL DEFAULT 0,
 			total int NOT NULL DEFAULT 0,
@@ -1015,9 +1016,10 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		'organization' => $valid['organization'],
 		'contact'      => trim( $valid['first'] . ' ' . $valid['last'] ),
 		'email'        => $valid['email'],
-		'route'        => $valid['route'],
-		'category'     => $valid['category'],
-		'projects'     => $projects,
+		'route'         => $valid['route'],
+		'category'      => $valid['category'],
+		'category_name' => (string) ( $valid['category_name'] ?? '' ),
+		'projects'      => $projects,
 		'early'        => $early ? 1 : 0,
 		'total'        => $total,
 		'payload'      => wp_json_encode( $clean_payload ),
@@ -1118,7 +1120,10 @@ function ggaia_notify_entry( int $id, array $row, array $valid ): void {
 			$i + 1,
 			(string) ( $project['project'] ?? '' ),
 			(string) ( $project['route'] ?? '' ),
-			(string) ( $project['category'] ?? '' ),
+			ggaia_entry_category_label(
+				(string) ( $project['category'] ?? '' ),
+				(string) ( $project['category_name'] ?? '' )
+			),
 			! empty( $project['report'] ) ? ' · feedback report' : ''
 		);
 	}
@@ -1145,7 +1150,11 @@ function ggaia_notify_entry( int $id, array $row, array $valid ): void {
 
 	$sent = wp_mail(
 		$to,
-		sprintf( 'New GGAIA entry: %s · %s', $row['organization'], $row['category'] ),
+		sprintf(
+			'New GGAIA entry: %s · %s',
+			$row['organization'],
+			ggaia_entry_category_label( (string) $row['category'], (string) ( $row['category_name'] ?? '' ) )
+		),
 		implode( "\n", $lines ),
 		array(
 			'Reply-To: ' . $row['contact'] . ' <' . $row['email'] . '>',
@@ -1229,7 +1238,8 @@ function ggaia_entries_screen(): void {
 		}
 
 		$like     = '%' . $wpdb->esc_like( $search ) . '%';
-		$where[]  = '( organization LIKE %s OR contact LIKE %s OR email LIKE %s OR category LIKE %s OR payload LIKE %s OR id = %d )';
+		$where[]  = '( organization LIKE %s OR contact LIKE %s OR email LIKE %s OR category LIKE %s OR category_name LIKE %s OR payload LIKE %s OR id = %d )';
+		$params[] = $like;
 		$params[] = $like;
 		$params[] = $like;
 		$params[] = $like;
@@ -1240,7 +1250,7 @@ function ggaia_entries_screen(): void {
 
 	$where_sql = implode( ' AND ', $where );
 	$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}";
-	$list_sql  = "SELECT id, created_at, status, payment_state, organization, contact, email, category, projects, total, pdf_path FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d";
+	$list_sql  = "SELECT id, created_at, status, payment_state, organization, contact, email, category, category_name, projects, total, pdf_path FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d";
 
 	if ( $params ) {
 		$total = (int) $wpdb->get_var( $wpdb->prepare( $count_sql, $params ) ); // phpcs:ignore WordPress.DB
@@ -1343,7 +1353,7 @@ function ggaia_entries_screen(): void {
 						<td><?php echo esc_html( (string) $row['created_at'] ); ?></td>
 						<td><?php echo esc_html( (string) $row['organization'] ); ?></td>
 						<td><?php echo esc_html( (string) $row['contact'] ); ?><br><span class="description"><?php echo esc_html( (string) $row['email'] ); ?></span></td>
-						<td><?php echo esc_html( (string) $row['category'] ); ?></td>
+						<td><?php echo esc_html( ggaia_entry_category_label( (string) $row['category'], (string) ( $row['category_name'] ?? '' ) ) ); ?></td>
 						<td><?php echo esc_html( (string) (int) $row['projects'] ); ?></td>
 						<td><?php echo esc_html( 'USD ' . number_format_i18n( (int) $row['total'] ) ); ?></td>
 						<td><?php echo esc_html( ggaia_entry_status_label( (string) $row['status'] ) ); ?></td>
@@ -1417,9 +1427,10 @@ function ggaia_entry_detail( array $entry ): void {
 		$projects = $payload['projects'];
 	} else {
 		$projects[] = array(
-			'route'    => $payload['route'] ?? $entry['route'],
-			'category' => $payload['category'] ?? $entry['category'],
-			'project'  => $payload['project'] ?? '',
+			'route'         => $payload['route'] ?? $entry['route'],
+			'category'      => $payload['category'] ?? $entry['category'],
+			'category_name' => $payload['category_name'] ?? ( $entry['category_name'] ?? '' ),
+			'project'       => $payload['project'] ?? '',
 			'summary'  => $payload['summary'] ?? '',
 			'a1'       => $payload['a1'] ?? '',
 			'a2'       => $payload['a2'] ?? '',
@@ -1466,7 +1477,10 @@ function ggaia_entry_detail( array $entry ): void {
 				$answers = array(
 					__( 'Name', 'ggaia' )                       => $project['project'] ?? '',
 					__( 'Route', 'ggaia' )                      => $project['route'] ?? '',
-					__( 'Category', 'ggaia' )                   => $project['category'] ?? '',
+					__( 'Category', 'ggaia' )                   => ggaia_entry_category_label(
+						(string) ( $project['category'] ?? '' ),
+						(string) ( $project['category_name'] ?? '' )
+					),
 					__( 'Feedback report', 'ggaia' )            => ! empty( $project['report'] ) ? __( 'Yes', 'ggaia' ) : __( 'No', 'ggaia' ),
 					__( 'Video URL', 'ggaia' )                  => $project['video'] ?? '',
 					__( 'Summary', 'ggaia' )                    => $project['summary'] ?? '',
