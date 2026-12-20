@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],form=$('#entry'),sections=all('#entry section'),steps=['Organization','Contact','Award entry','Assessment','Review & payment'],key='ggaia.local.2027.v2',fields=all('#entry [name]'),el=n=>form.elements.namedItem(n),route=i=>i<3?'Solution providers':'Implementers',names=fields.map(x=>x.name),labels=Object.fromEntries(fields.map(x=>[x.name,x.parentNode.firstChild.textContent])),catName=c=>entryCategories.find(([s])=>s===c)?.[1]||'',esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],form=$('#entry'),sections=all('#entry section'),steps=['Organization','Contact','Award entry','Assessment','Review & payment'],key='ggaia.local.2027.v2',fields=all('#entry [name]'),el=n=>form.elements.namedItem(n),cat=c=>entryCategories.find(([s])=>s===c),names=fields.map(x=>x.name),labels=Object.fromEntries(fields.map(x=>[x.name,x.parentNode.firstChild.textContent])),catName=c=>cat(c)?.[1]||'',catRoute=c=>cat(c)?.[2]||'',esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const draftId=()=>crypto.randomUUID().slice(0,8).toUpperCase()
 const serverPeriod=()=>{
  const d=window.ggaiaEntry||{}
@@ -27,7 +27,7 @@ function persist(){
 }
 function categories(){
  const c=el('category');c.replaceChildren(new Option('Select category',''))
- entryCategories.forEach(([slug,title],i)=>{if(route(i)===el('route').value)c.add(new Option(title,slug))})
+ entryCategories.forEach(([slug,title,routeLabel])=>{if(routeLabel===el('route').value)c.add(new Option(title,slug))})
  c.value=current().category||''
 }
 function attach(input,file){
@@ -186,7 +186,7 @@ $('#source').onchange=async e=>{
  if(d.version==='GGAIA2027'&&d.fields){
  const old=d.fields;d=fresh();d.common.organization=old.organization||''
  for(const k of ['category','project','summary','evidence','answer0','answer1','answer2','answer3','answer4'])d.projects[0][k]=old[k]||''
- d.projects[0].route=route(entryCategories.findIndex(c=>c[0]===old.category))
+ d.projects[0].route=catRoute(old.category)
  }
  if(!valid(d))throw Error()
  if(confirm('Replace this draft with the selected file?')){restore(d);persist()}
@@ -195,7 +195,7 @@ $('#source').onchange=async e=>{
 }
 $('#clear').onclick=()=>{if(confirm('Clear all projects and contact details saved in this browser?')){localStorage.removeItem(key);restore(fresh());$('#notice').textContent='Draft cleared.'}}
 try{const d=localStorage.getItem(key);if(d)restore(JSON.parse(d))}catch{$('#notice').textContent='Could not restore saved data. Use Open draft to load a copy.'}
-const slug=new URLSearchParams(location.search).get('category'),idx=entryCategories.findIndex(c=>c[0]===slug)
-if(idx>=0&&(!current().category||current().category===slug||confirm('Change the category for the current project?'))){current().route=route(idx);current().category=slug;persist()}
+const slug=new URLSearchParams(location.search).get('category'),found=cat(slug)
+if(found&&(!current().category||current().category===slug||confirm('Change the category for the current project?'))){current().route=found[2];current().category=slug;persist()}
 populate();show(Math.min(data.step,3),false)
 })()
