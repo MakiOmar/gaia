@@ -56,6 +56,19 @@ test(
 );
 
 test(
+	'validation: a missing country is refused by name',
+	static function () {
+		$payload = stub_valid_payload();
+		unset( $payload['country'] );
+		$result = ggaia_entry_validate_submission( $payload );
+
+		assert_true( is_wp_error( $result ) );
+		assert_same( 'ggaia_missing', $result->get_error_code() );
+		assert_contains( 'country', $result->get_error_message() );
+	}
+);
+
+test(
 	'validation: a missing type is refused by name',
 	static function () {
 		$payload = stub_valid_payload();
