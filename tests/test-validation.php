@@ -168,6 +168,36 @@ test(
 );
 
 test(
+	'validation: the category name is snapshotted from the current title',
+	static function () {
+		$payload = stub_valid_payload();
+		$GLOBALS['ggaia_stub']['meta'][11]['post_title'] = 'Health, Education &#038; <em>Social</em> Impact';
+
+		$clean = ggaia_entry_validate_submission( $payload );
+
+		assert_false( is_wp_error( $clean ) );
+		assert_same( 'health-education-social-impact', $clean['category'] );
+		assert_same( 'Health, Education & Social Impact', $clean['category_name'] );
+		assert_same( 'health-education-social-impact', $clean['projects'][0]['category'] );
+		assert_same( 'Health, Education & Social Impact', $clean['projects'][0]['category_name'] );
+	}
+);
+
+test(
+	'validation: a client-supplied category name is ignored',
+	static function () {
+		$payload = stub_valid_payload();
+		$payload['category_name'] = 'Hacked title';
+		$GLOBALS['ggaia_stub']['meta'][11]['post_title'] = 'Health, Education & Social Impact';
+
+		$clean = ggaia_entry_validate_submission( $payload );
+
+		assert_false( is_wp_error( $clean ) );
+		assert_same( 'Health, Education & Social Impact', $clean['category_name'] );
+	}
+);
+
+test(
 	'validation: projects_detail counts ignore client project integers',
 	static function () {
 		$base = stub_valid_payload();

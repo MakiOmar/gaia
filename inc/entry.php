@@ -850,9 +850,10 @@ function ggaia_entry_limits(): array {
  * Categories for the entry form: slug, readable name, form route label.
  *
  * Names come from the stored title, not get_the_title(), so an ampersand stays
- * an ampersand when the script inserts it as plain text. Route membership comes
- * from the entry_route term, not from the item's position in the list. Creators
- * and untagged categories are omitted: the form only offers the two applicant routes.
+ * an ampersand when the script inserts it as plain text. Tags are stripped: the
+ * select inserts the string as text. Route membership comes from the entry_route
+ * term, not from the item's position in the list. Creators and untagged
+ * categories are omitted: the form only offers the two applicant routes.
  *
  * @return array<int, array{0: string, 1: string, 2: string}>
  */
@@ -880,7 +881,7 @@ function ggaia_entry_form_categories(): array {
 		$title = ( is_object( $category ) && isset( $category->post_title ) )
 			? (string) $category->post_title
 			: (string) get_post_field( 'post_title', $id );
-		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$title = ggaia_entry_readable_category_title( $title );
 
 		$terms      = wp_get_post_terms( $id, 'entry_route' );
 		$route_slug = '';
@@ -899,6 +900,64 @@ function ggaia_entry_form_categories(): array {
 	}
 
 	return $list;
+}
+
+/**
+ * Decode entities and strip tags from a category title before it is shown or stored.
+ *
+ * @param string $title Stored post title.
+ * @return string
+ */
+function ggaia_entry_readable_category_title( string $title ): string {
+	$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+	return trim( wp_strip_all_tags( $title ) );
+}
+
+/**
+ * Category name as submitted, or the slug when no snapshot was stored.
+ *
+ * @param string $slug Category slug.
+ * @param string $name Snapshot of the title at submit, if any.
+ * @return string
+ */
+function ggaia_entry_category_label( string $slug, string $name = '' ): string {
+	$name = trim( $name );
+
+	return '' !== $name ? $name : $slug;
+}
+
+/**
+ * Known award categories with their titles as they should be snapshotted.
+ *
+ * @return array<string, string> category slug => readable title.
+ */
+function ggaia_entry_category_titles(): array {
+	$map = array();
+
+	foreach ( get_posts(
+		array(
+			'post_type'      => 'award_category',
+			'posts_per_page' => 50,
+		)
+	) as $category ) {
+		$id   = is_object( $category ) ? (int) $category->ID : (int) $category;
+		$slug = ( is_object( $category ) && isset( $category->post_name ) && '' !== (string) $category->post_name )
+			? (string) $category->post_name
+			: (string) get_post_field( 'post_name', $id );
+
+		if ( '' === $slug ) {
+			continue;
+		}
+
+		$title = ( is_object( $category ) && isset( $category->post_title ) )
+			? (string) $category->post_title
+			: (string) get_post_field( 'post_title', $id );
+
+		$map[ $slug ] = ggaia_entry_readable_category_title( $title );
+	}
+
+	return $map;
 }
 
 /**
@@ -991,13 +1050,14 @@ function ggaia_entry_normalize_project_raw( array $raw ): array {
 /**
  * Validate one project's required fields, word limits, route and category.
  *
- * @param array                $raw      Normalized project.
+ * @param array                $raw        Normalized project.
  * @param array<string,string> $cat_routes Category slug → route term slug.
- * @param array<string,bool>   $names    Lowercased project names already seen.
- * @param int                  $index    1-based index for messages.
+ * @param array<string,string> $cat_titles Category slug → readable title at submit.
+ * @param array<string,bool>   $names      Lowercased project names already seen.
+ * @param int                  $index      1-based index for messages.
  * @return array|WP_Error
  */
-function ggaia_entry_validate_one_project( array $raw, array $cat_routes, array &$names, int $index ) {
+function ggaia_entry_validate_one_project( array $raw, array $cat_routes, array $cat_titles, array &$names, int $index ) {
 	$routes = array_keys( ggaia_entry_route_map() );
 	$route  = (string) $raw['route'];
 
@@ -1034,10 +1094,11 @@ function ggaia_entry_validate_one_project( array $raw, array $cat_routes, array 
 	$names[ $key ] = true;
 
 	$clean = array(
-		'route'    => $route,
-		'category' => $category,
-		'project'  => $project,
-		'report'   => ! empty( $raw['report'] ),
+		'route'         => $route,
+		'category'      => $category,
+		'category_name' => sanitize_text_field( (string) ( $cat_titles[ $category ] ?? '' ) ),
+		'project'       => $project,
+		'report'        => ! empty( $raw['report'] ),
 	);
 
 	foreach ( array( 'summary', 'a1', 'a2', 'a3', 'a4', 'a5' ) as $field ) {
@@ -1162,6 +1223,7 @@ function ggaia_entry_validate_submission( array $data ) {
 	);
 
 	$cat_routes = ggaia_entry_category_routes();
+	$cat_titles = ggaia_entry_category_titles();
 	$raw_list   = array();
 
 	if ( array_key_exists( 'projects_detail', $data ) ) {
@@ -1189,7 +1251,7 @@ function ggaia_entry_validate_submission( array $data ) {
 	$reports  = 0;
 
 	foreach ( $raw_list as $i => $raw ) {
-		$one = ggaia_entry_validate_one_project( $raw, $cat_routes, $names, $i + 1 );
+		$one = ggaia_entry_validate_one_project( $raw, $cat_routes, $cat_titles, $names, $i + 1 );
 
 		if ( is_wp_error( $one ) ) {
 			return $one;
@@ -1204,9 +1266,10 @@ function ggaia_entry_validate_submission( array $data ) {
 
 	$first = $projects[0];
 
-	$clean['route']     = $first['route'];
-	$clean['category']  = $first['category'];
-	$clean['project']   = $first['project'];
+	$clean['route']          = $first['route'];
+	$clean['category']       = $first['category'];
+	$clean['category_name']  = $first['category_name'];
+	$clean['project']        = $first['project'];
 	$clean['summary']   = $first['summary'];
 	$clean['a1']        = $first['a1'];
 	$clean['a2']        = $first['a2'];
