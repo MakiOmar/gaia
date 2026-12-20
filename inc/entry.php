@@ -60,9 +60,20 @@ function ggaia_enqueue_entry(): void {
 	wp_enqueue_style( 'ggaia-entry', ggaia_asset( 'css/entry.css' ), array( 'ggaia-theme' ), ggaia_asset_version( 'css/entry.css' ) );
 
 	wp_enqueue_script(
+		'ggaia-country-picker',
+		ggaia_asset( 'js/country-picker.js' ),
+		array(),
+		ggaia_asset_version( 'js/country-picker.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_enqueue_script(
 		'ggaia-entry',
 		ggaia_asset( 'js/entry.js' ),
-		array(),
+		array( 'ggaia-country-picker' ),
 		ggaia_asset_version( 'js/entry.js' ),
 		array(
 			'in_footer' => true,
