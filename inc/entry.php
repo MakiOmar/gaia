@@ -81,20 +81,8 @@ function ggaia_enqueue_entry(): void {
 		)
 	);
 
-	// The design's categories.js is a flat list; the theme reads the same six from the
-	// award_category posts so adding a category in WordPress needs no code change.
-	$categories = array();
-
-	foreach ( get_posts(
-		array(
-			'post_type'      => 'award_category',
-			'posts_per_page' => 20,
-			'orderby'        => 'menu_order',
-			'order'          => 'ASC',
-		)
-	) as $category ) {
-		$categories[] = array( $category->post_name, get_the_title( $category ) );
-	}
+	// Slug, readable name, and the form route label from the entry_route term.
+	$categories = ggaia_entry_form_categories();
 
 	wp_enqueue_script(
 		'ggaia-entry-payment',
@@ -856,6 +844,61 @@ function ggaia_entry_limits(): array {
 		'a4'      => 150,
 		'a5'      => 100,
 	);
+}
+
+/**
+ * Categories for the entry form: slug, readable name, form route label.
+ *
+ * Names come from the stored title, not get_the_title(), so an ampersand stays
+ * an ampersand when the script inserts it as plain text. Route membership comes
+ * from the entry_route term, not from the item's position in the list. Creators
+ * and untagged categories are omitted: the form only offers the two applicant routes.
+ *
+ * @return array<int, array{0: string, 1: string, 2: string}>
+ */
+function ggaia_entry_form_categories(): array {
+	$labels = array_flip( ggaia_entry_route_map() );
+	$list   = array();
+
+	foreach ( get_posts(
+		array(
+			'post_type'      => 'award_category',
+			'posts_per_page' => 20,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+		)
+	) as $category ) {
+		$id   = is_object( $category ) ? (int) $category->ID : (int) $category;
+		$slug = ( is_object( $category ) && isset( $category->post_name ) && '' !== (string) $category->post_name )
+			? (string) $category->post_name
+			: (string) get_post_field( 'post_name', $id );
+
+		if ( '' === $slug ) {
+			continue;
+		}
+
+		$title = ( is_object( $category ) && isset( $category->post_title ) )
+			? (string) $category->post_title
+			: (string) get_post_field( 'post_title', $id );
+		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+		$terms      = wp_get_post_terms( $id, 'entry_route' );
+		$route_slug = '';
+
+		if ( is_array( $terms ) && isset( $terms[0] ) && is_object( $terms[0] ) && ! empty( $terms[0]->slug ) ) {
+			$route_slug = (string) $terms[0]->slug;
+		}
+
+		$route_label = $labels[ $route_slug ] ?? '';
+
+		if ( '' === $route_label ) {
+			continue;
+		}
+
+		$list[] = array( $slug, $title, $route_label );
+	}
+
+	return $list;
 }
 
 /**
