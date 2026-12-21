@@ -54,8 +54,6 @@ if ( ! $ggaia_voice_queue ) {
 		$ggaia_duration = (string) get_post_meta( $ggaia_id, 'voice_duration', true );
 		$ggaia_title    = (string) get_the_title( $ggaia_id );
 		$ggaia_link     = (string) get_permalink( $ggaia_id );
-		$ggaia_cycle    = wp_get_post_terms( $ggaia_id, 'cycle', array( 'fields' => 'names' ) );
-		$ggaia_year     = is_array( $ggaia_cycle ) && $ggaia_cycle ? $ggaia_cycle[0] : '';
 		$ggaia_label    = 'video' === $ggaia_media
 			? trim( __( 'Watch video', 'ggaia' ) . ( $ggaia_duration ? ' · ' . $ggaia_duration : '' ) )
 			: __( 'Read statement', 'ggaia' );
@@ -81,7 +79,6 @@ if ( ! $ggaia_voice_queue ) {
 				<?php endif; ?>
 			</a>
 			<div>
-				<p class="kicker"><?php echo esc_html( sprintf( /* translators: %s: cycle year. */ __( '%s WINNER', 'ggaia' ), $ggaia_year ) ); ?></p>
 				<h3><?php echo esc_html( $ggaia_title ); ?></h3>
 				<p><?php echo esc_html( '' !== $ggaia_credit ? $ggaia_credit : (string) get_post_meta( $ggaia_id, 'award_recognition', true ) ); ?></p>
 				<?php if ( $ggaia_quote ) : ?>

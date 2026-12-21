@@ -18,10 +18,6 @@ msgstr ""
 msgid "%1$s · All rights reserved"
 msgstr ""
 
-#: parts/components/voices.php
-msgid "%s WINNER"
-msgstr ""
-
 #: taxonomy-cycle.php
 msgid "%s award winners"
 msgstr ""

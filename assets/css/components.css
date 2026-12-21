@@ -163,7 +163,6 @@ details[open] .toggle-symbol::after{content:none}
 .voice{background:var(--color-on-dark);border:1px solid #e0dce4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .voice>div{padding:20px;display:flex;flex-direction:column;flex:1}
 .voice h3{font-size:23px;line-height:1.15;margin-bottom:7px}
-.voice .kicker{margin-bottom:10px}
 .voice h3+p{font-size:14px;color:#665d6e}
 .voice blockquote{margin:0 0 22px;font-size:17px;line-height:1.45}
 .voice>div>a,.winner .listen a{color:#743562;font-weight:bold;font-size:15px;margin-top:auto}
