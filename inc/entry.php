@@ -1147,6 +1147,66 @@ function ggaia_entry_validate_one_project( array $raw, array $cat_routes, array 
 }
 
 /**
+ * True only for an explicit yes. The string "false" must not count as agreement.
+ *
+ * @param mixed $value Raw flag.
+ * @return bool
+ */
+function ggaia_entry_consent_flag( $value ): bool {
+	return true === $value || 1 === $value || '1' === $value;
+}
+
+/**
+ * Whether the applicant ticked both consent boxes, and when.
+ *
+ * The boxes are the applicant's agreement to the terms and to the accuracy of
+ * the submission, so the server requires them even though the form also checks:
+ * the client can be bypassed, and the stored payload is the record of what was
+ * agreed.
+ *
+ * @param array $payload Decoded payload.
+ * @return array|WP_Error
+ */
+function ggaia_entry_consent_state( array $payload ) {
+	$truth = ggaia_entry_consent_flag( $payload['consent_truth'] ?? false );
+	$terms = ggaia_entry_consent_flag( $payload['consent_terms'] ?? false );
+
+	if ( ! $truth || ! $terms ) {
+		return new WP_Error(
+			'ggaia_missing_consent',
+			__( 'Tick both boxes to confirm the information and accept the terms before submitting.', 'ggaia' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	return array(
+		'truth' => true,
+		'terms' => true,
+		'at'    => gmdate( 'c' ),
+	);
+}
+
+/**
+ * Human-readable consent line for the Entries screen.
+ *
+ * @param array $payload Stored payload.
+ * @return string
+ */
+function ggaia_entry_consent_label( array $payload ): string {
+	$consent = is_array( $payload['consent'] ?? null ) ? $payload['consent'] : array();
+
+	if ( empty( $consent['truth'] ) || empty( $consent['terms'] ) || '' === (string) ( $consent['at'] ?? '' ) ) {
+		return __( 'Not recorded', 'ggaia' );
+	}
+
+	return sprintf(
+		/* translators: %s: ISO 8601 timestamp. */
+		__( 'Accuracy and terms accepted at %s', 'ggaia' ),
+		(string) $consent['at']
+	);
+}
+
+/**
  * Validate a submission server side. The browser's own validation is a
  * convenience; this is the check that decides.
  *

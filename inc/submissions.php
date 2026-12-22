@@ -774,6 +774,7 @@ function ggaia_receive_entry( WP_REST_Request $request ) {
 		'ggaia_bad_category',
 		'ggaia_too_long',
 		'ggaia_spam',
+		'ggaia_missing_consent',
 		// File rejections are the applicant's upload, so they count too: otherwise a
 		// flood of oversized or wrong-type uploads escapes the allowance entirely.
 		'ggaia_no_file',
@@ -878,6 +879,12 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 
 	if ( is_wp_error( $valid ) ) {
 		return $valid;
+	}
+
+	$consent = ggaia_entry_consent_state( $payload );
+
+	if ( is_wp_error( $consent ) ) {
+		return $consent;
 	}
 
 	$uploads = ggaia_entry_uploaded_pdfs( $request->get_file_params() );
@@ -1000,8 +1007,9 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 	$early    = ggaia_entry_is_early();
 	$total    = ggaia_entry_total( $projects, $early, $reports );
 
-	$clean_payload           = $valid;
-	$clean_payload['files']  = $stored_files;
+	$clean_payload            = $valid;
+	$clean_payload['files']   = $stored_files;
+	$clean_payload['consent'] = $consent;
 	unset( $clean_payload['project_count'], $clean_payload['report_count'] );
 
 	global $wpdb;
@@ -1460,6 +1468,7 @@ function ggaia_entry_detail( array $entry ): void {
 				__( 'Payment', 'ggaia' )       => ( 'paid' === $entry['status'] ? __( 'Paid', 'ggaia' ) : __( 'Not paid', 'ggaia' ) ) . ( '' !== (string) $entry['payment_intent'] ? ' · ' . $entry['payment_intent'] : '' ),
 				__( 'Paid at', 'ggaia' )       => (string) ( $entry['paid_at'] ?? '' ),
 				__( 'Stripe status', 'ggaia' ) => (string) ( $entry['payment_state'] ?? '' ) . ( ! empty( $entry['payment_checked'] ) ? ' · checked ' . (string) $entry['payment_checked'] : '' ),
+				__( 'Consent', 'ggaia' )       => ggaia_entry_consent_label( $payload ),
 			);
 
 			foreach ( $fields as $label => $value ) {

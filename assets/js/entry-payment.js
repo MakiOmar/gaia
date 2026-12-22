@@ -72,7 +72,9 @@
       alternate: common.alternate || value('alternate'),
       channel: common.channel || value('channel'),
       projects_detail: projects.map(projectPayload),
-      pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase())
+      pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase()),
+      consent_truth: !!(document.getElementById('truth') && document.getElementById('truth').checked),
+      consent_terms: !!(document.getElementById('terms') && document.getElementById('terms').checked)
     };
   };
 
@@ -103,6 +105,14 @@
 
     if (!projects.length || files.length !== projects.length || files.some((f) => !f)) {
       fail('Attach one evidence PDF for each project before paying.');
+      return;
+    }
+
+    const consentTruth = document.getElementById('truth');
+    const consentTerms = document.getElementById('terms');
+
+    if (!consentTruth || !consentTerms || !consentTruth.checked || !consentTerms.checked) {
+      fail('Tick both boxes to confirm the information and accept the terms before submitting.');
       return;
     }
 

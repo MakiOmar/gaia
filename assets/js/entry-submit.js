@@ -61,6 +61,14 @@
     }
 
     const common = data.common || {};
+    const consentTruth = document.getElementById('truth');
+    const consentTerms = document.getElementById('terms');
+
+    if (!consentTruth || !consentTerms || !consentTruth.checked || !consentTerms.checked) {
+      if (error) error.textContent = 'Tick both boxes to confirm the information and accept the terms before submitting.';
+      return;
+    }
+
     const payload = {
       draft_id: data.id || '',
       organization: common.organization || value('organization'),
@@ -79,7 +87,9 @@
       alternate: common.alternate || value('alternate'),
       channel: common.channel || value('channel'),
       projects_detail: projects.map(projectPayload),
-      pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase())
+      pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase()),
+      consent_truth: !!consentTruth.checked,
+      consent_terms: !!consentTerms.checked
     };
 
     const body = new FormData();
