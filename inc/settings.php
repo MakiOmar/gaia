@@ -118,6 +118,11 @@ function ggaia_sanitize_cycle( $input ): array {
 		$clean['linkedin_url'] = esc_url_raw( $input['linkedin_url'] );
 	}
 
+	// Hidden empty field posts '' when unticked, so the off state is stored.
+	if ( array_key_exists( 'payments_enabled', $input ) ) {
+		$clean['payments_enabled'] = '1' === (string) $input['payments_enabled'] ? '1' : '';
+	}
+
 	return array_merge( $current, $clean );
 }
 
@@ -203,6 +208,23 @@ function ggaia_settings_page(): void {
 						</td>
 					</tr>
 				<?php endforeach; ?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Payments', 'ggaia' ); ?></th>
+						<td>
+							<input type="hidden" name="ggaia_cycle[payments_enabled]" value="">
+							<label for="ggaia-payments-enabled">
+								<input
+									type="checkbox"
+									id="ggaia-payments-enabled"
+									name="ggaia_cycle[payments_enabled]"
+									value="1"
+									<?php checked( '1', (string) ( $cycle['payments_enabled'] ?? '' ) ); ?>
+								>
+								<?php esc_html_e( 'Take payments for entries', 'ggaia' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Off by default. When on, the entry form asks for the fee through Stripe and offers only the paid path. Payments still need the Stripe keys in wp-config.php; without them this stays off, so the form never shows a pay button it cannot honour.', 'ggaia' ); ?></p>
+						</td>
+					</tr>
 				</tbody>
 			</table>
 			<?php submit_button(); ?>

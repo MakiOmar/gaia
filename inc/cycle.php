@@ -46,6 +46,7 @@ function ggaia_cycle( string $key = '' ) {
 			'notify_email'      => 'info@generativeaiawards.com',
 			'linkedin_url'      => 'https://www.linkedin.com/company/ai-award/',
 			'entry_page'        => '/apply-now/',
+			'payments_enabled'  => '',
 		'entry_max_per_hour' => 20,
 		'entry_max_fails'    => 40,
 		'entry_bytes_mb'     => 120,

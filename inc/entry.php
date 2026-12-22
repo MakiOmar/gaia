@@ -336,10 +336,17 @@ function ggaia_stripe_signature_valid( string $payload, string $timestamp, array
 /**
  * Whether the entry form may take a payment at all.
  *
+ * Needs the Stripe keys for the current mode and the "Take payments for entries"
+ * checkbox in Settings → Award cycle. The ggaia_stripe_enable filter can override
+ * the checkbox; missing keys still keep the paid path off, so the form never
+ * offers a pay button it cannot honour.
+ *
  * @return bool
  */
 function ggaia_entry_payment_available(): bool {
-	return '' !== ggaia_stripe_test_secret() && '' !== ggaia_stripe_test_publishable() && (bool) apply_filters( 'ggaia_stripe_enable', false );
+	$keys = '' !== ggaia_stripe_test_secret() && '' !== ggaia_stripe_test_publishable();
+
+	return $keys && (bool) apply_filters( 'ggaia_stripe_enable', '1' === (string) ggaia_cycle( 'payments_enabled' ) );
 }
 
 /**
