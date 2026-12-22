@@ -85,8 +85,9 @@ $ggaia_standard_label = sprintf( 'Standard · %s to %s %s', gmdate( 'j F', $ggai
 <label><?php esc_html_e( 'Entry period', 'ggaia' ); ?><select id="period" data-fixed="1"><option value="<?php echo esc_attr( $ggaia_is_early ? 'early' : 'standard' ); ?>" selected><?php echo esc_html( $ggaia_is_early ? $ggaia_early_label : $ggaia_standard_label ); ?></option></select></label>
 <div id="feesCalc" aria-live="polite"></div>
 <p><?php esc_html_e( 'Payment is online only. Fees are non-refundable once paid. Both deadlines fall at 23:59 GMT. The payment date determines the applicable rate.', 'ggaia' ); ?></p></div>
-<label class="agree"><input type="checkbox" id="truth"><?php esc_html_e( 'I confirm the information is accurate and I have permission to submit the materials.', 'ggaia' ); ?></label>
-<label class="agree"><input type="checkbox" id="terms"><?php esc_html_e( 'I agree to the', 'ggaia' ); ?> <a href="/terms-and-conditions/" target="_blank"><?php esc_html_e( 'terms and conditions', 'ggaia' ); ?></a> <?php esc_html_e( 'and have read the', 'ggaia' ); ?> <a href="/privacy-policy/" target="_blank"><?php esc_html_e( 'privacy policy', 'ggaia' ); ?></a>.</label>
+<!-- No name: entry.js persists every named control, then resetConsent() unchecks these on any edit. -->
+<label class="agree"><input type="checkbox" id="truth" required><?php esc_html_e( 'I confirm the information is accurate and I have permission to submit the materials.', 'ggaia' ); ?></label>
+<label class="agree"><input type="checkbox" id="terms" required><?php esc_html_e( 'I agree to the', 'ggaia' ); ?> <a href="/terms-and-conditions/" target="_blank"><?php esc_html_e( 'terms and conditions', 'ggaia' ); ?></a> <?php esc_html_e( 'and have read the', 'ggaia' ); ?> <a href="/privacy-policy/" target="_blank"><?php esc_html_e( 'privacy policy', 'ggaia' ); ?></a>.</label>
 <p id="ready" role="status"></p>
 <?php $ggaia_window = ggaia_entry_window(); ?>
 <?php if ( ! $ggaia_window['is_open'] ) : ?>
