@@ -139,8 +139,9 @@ events (`livemode: true`) are refused while live mode is off. **Go-live:** set
 `define( 'GGAIA_STRIPE_LIVE', true );` in `wp-config.php`, put `sk_live_` / `pk_live_`
 keys in those same constants, replace `GGAIA_STRIPE_WEBHOOK_SECRET` with the live
 endpoint’s `whsec_` signing secret (and `GGAIA_STRIPE_WEBHOOK_SECRET_PREVIOUS` if
-rotating), keep `ggaia_stripe_enable` on, and point the live Stripe webhook at the
-same endpoint. Leaving live keys in place with `GGAIA_STRIPE_LIVE` off logs a
+rotating), tick **Take payments for entries** in Settings → Award cycle, and point
+the live Stripe webhook at the same endpoint. The `ggaia_stripe_enable` filter can
+override the checkbox; missing keys still keep the paid path off. Leaving live keys in place with `GGAIA_STRIPE_LIVE` off logs a
 security line (at most once an hour) and shows an admin notice. **Deploy:** ship the
 PHP theme together with `assets/js/entry-submit.js` and `assets/js/entry-payment.js`;
 a server that gets new PHP without those JS files refuses every submission. Enqueued
