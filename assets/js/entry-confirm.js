@@ -49,7 +49,12 @@
   const feeText = () => {
     const bits = document.querySelectorAll('#feesCalc div');
     const last = bits[bits.length - 1];
-    return last ? last.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (!last) return '';
+    // The fee row is a flex pair (label, amount) with no text node between them, so
+    // textContent would print "Estimated total$549". Join the two parts instead.
+    const label = ((last.querySelector('span') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    const amount = ((last.querySelector('strong') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    return [label, amount].filter(Boolean).join(' ');
   };
 
   window.ggaiaConfirmSubmit = () => new Promise((resolve) => {

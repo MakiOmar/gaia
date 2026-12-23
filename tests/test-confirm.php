@@ -60,3 +60,15 @@ test(
 		assert_false( false !== strpos( $payment, 'last_payment_error' ) );
 	}
 );
+
+test(
+	'confirm: the fee line has a space between the label and the amount',
+	static function () {
+		$js = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-confirm.js' );
+
+		assert_contains( "querySelector('span')", $js );
+		assert_contains( "querySelector('strong')", $js );
+		assert_contains( ".join(' ')", $js );
+		assert_false( false !== strpos( $js, 'last.textContent' ) );
+	}
+);
