@@ -4,14 +4,15 @@
 html.ggaia-pay-open{overflow:hidden}
 #ggaia-pay-dialog{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(32,28,50,.45)}
 #ggaia-pay-dialog:not([hidden]){display:flex}
-#ggaia-pay-sheet{display:flex;flex-direction:column;width:min(36rem,100%);max-height:min(92vh,52rem);overflow:hidden;padding:22px 22px 16px;border-radius:14px;background:#fff;box-shadow:0 16px 48px rgba(32,28,50,.2)}
+#ggaia-pay-sheet{display:flex;flex-direction:column;width:min(36rem,100%);max-width:100%;min-width:0;max-height:min(92vh,52rem);overflow:hidden;padding:22px 22px 16px;border-radius:14px;background:#fff;box-shadow:0 16px 48px rgba(32,28,50,.2)}
 #ggaia-pay-sheet:focus{outline:none}
 #ggaia-pay-sheet:focus-visible{outline:2px solid #33244a;outline-offset:2px}
 #ggaia-pay-sheet h3{margin:0 0 8px;font-size:24px}
 #ggaia-pay-copy{margin:0 0 12px;font-weight:400}
 #ggaia-pay-error{margin:0 0 12px;color:#a22547;font-weight:700}
 #ggaia-pay-error:empty{display:none}
-#ggaia-pay-panel{flex:1 1 auto;min-height:0;overflow:auto;margin:0}
+#ggaia-pay-panel{flex:1 1 auto;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;margin:0}
+#ggaia-pay-panel > *{max-width:100%}
 #ggaia-pay-actions{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #e4e0d8;background:#fff}
 #ggaia-pay-actions .primary{margin:0}
 #ggaia-pay-close{margin:0}

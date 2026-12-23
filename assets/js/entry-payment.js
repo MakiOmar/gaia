@@ -265,7 +265,9 @@
         });
 
         if (result.error) {
-          failPay(result.error.message || 'The payment did not go through.');
+          // Stripe already prints card and validation errors under the field.
+          const shown = result.error.type === 'card_error' || result.error.type === 'validation_error';
+          failPay(shown ? '' : (result.error.message || 'The payment did not go through.'));
           await refreshState();
           paying = false;
           pay.disabled = false;
