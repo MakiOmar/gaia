@@ -197,5 +197,10 @@ $('#clear').onclick=()=>{if(confirm('Clear all projects and contact details save
 try{const d=localStorage.getItem(key);if(d)restore(JSON.parse(d))}catch{$('#notice').textContent='Could not restore saved data. Use Open draft to load a copy.'}
 const slug=new URLSearchParams(location.search).get('category'),found=cat(slug)
 if(found&&(!current().category||current().category===slug||confirm('Change the category for the current project?'))){current().route=found[2];current().category=slug;persist()}
+window.addEventListener('ggaia:entry-submitted',()=>{
+ data.id='APP-'+crypto.randomUUID().slice(0,8).toUpperCase()
+ persist()
+ $('#ref').textContent=data.id+' · Application reference'
+})
 populate();show(Math.min(data.step,3),false)
 })()
