@@ -1,4 +1,13 @@
-/* Payment step: the design has no card fields, so the panel borrows the form's own
-   spacing and type rather than inventing a second style. */
-#ggaia-pay-panel{margin-top:18px;padding:22px;border:1px solid var(--line,#e4e0d8);border-radius:14px;background:#fff}
+/* Payment step sits in front of the form so the instruction and the card
+   fields cannot hide below the review. */
+html.ggaia-pay-open{overflow:hidden}
+#ggaia-pay-dialog{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(32,28,50,.45)}
+#ggaia-pay-dialog:not([hidden]){display:flex}
+#ggaia-pay-sheet{width:min(36rem,100%);max-height:min(90vh,46rem);overflow:auto;padding:28px 24px;border-radius:14px;background:#fff;box-shadow:0 16px 48px rgba(32,28,50,.2)}
+#ggaia-pay-sheet h3{margin:0 0 8px;font-size:24px}
+#ggaia-pay-copy{margin:0 0 16px;font-weight:400}
+#ggaia-pay-error{margin:0 0 12px;color:#a22547;font-weight:700}
+#ggaia-pay-error:empty{display:none}
+#ggaia-pay-panel{margin:0}
 #ggaia-pay-panel button.primary{margin-top:16px}
+#ggaia-pay-close{margin-top:12px}

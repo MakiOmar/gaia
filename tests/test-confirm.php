@@ -72,3 +72,21 @@ test(
 		assert_false( false !== strpos( $js, 'last.textContent' ) );
 	}
 );
+
+test(
+	'payment: the Stripe step opens as a dialog in front of the page',
+	static function () {
+		$html    = (string) file_get_contents( GGAIA_DIR . '/page-templates/template-entry.php' );
+		$payment = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-payment.js' );
+		$css     = (string) file_get_contents( GGAIA_DIR . '/assets/css/payment.css' );
+
+		assert_contains( 'id="ggaia-pay-dialog"', $html );
+		assert_contains( 'id="ggaia-pay-copy"', $html );
+		assert_contains( 'id="ggaia-pay-close"', $html );
+		assert_contains( 'openPayDialog', $payment );
+		assert_contains( 'Enter your card details to pay the fee.', $payment );
+		assert_false( false !== strpos( $payment, 'Complete the payment below.' ) );
+		assert_contains( 'position:fixed', $css );
+		assert_contains( '#ggaia-pay-dialog:not([hidden]){display:flex}', $css );
+	}
+);

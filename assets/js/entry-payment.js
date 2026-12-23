@@ -4,17 +4,21 @@
  * While payments are off the server renders the Submit entry button and this file
  * does nothing at all. When they are on, the review step shows "Pay entry fee →":
  * one click stores the entry, asks the site for a PaymentIntent for that entry's
- * stored amount, and mounts Stripe's Payment Element underneath. The card never
- * touches this site: Stripe.js sends it to Stripe, and the webhook is what marks
- * the entry paid.
+ * stored amount, and opens Stripe's Payment Element in a dialog in front of the
+ * page. The card never touches this site: Stripe.js sends it to Stripe, and the
+ * webhook is what marks the entry paid.
  */
 (() => {
   const config = window.ggaiaEntry;
   const form = document.querySelector('#entry');
   const button = document.querySelector('#ggaia-pay');
   const panel = document.querySelector('#ggaia-pay-panel');
+  const dialog = document.querySelector('#ggaia-pay-dialog');
+  const copy = document.querySelector('#ggaia-pay-copy');
+  const payError = document.querySelector('#ggaia-pay-error');
+  const closeBtn = document.querySelector('#ggaia-pay-close');
 
-  if (!config || !form || !button || !panel || !config.paymentAvailable) return;
+  if (!config || !form || !button || !panel || !dialog || !config.paymentAvailable) return;
 
   const ready = document.querySelector('#ready');
   const error = document.querySelector('#error');
@@ -96,6 +100,43 @@
     if (error) error.textContent = message;
   };
 
+  const failPay = (message) => {
+    if (payError) payError.textContent = message;
+    else fail(message);
+  };
+
+  const payCopy = () => 'Entry ' + ((entry && entry.reference) || '') +
+    ' is saved. Enter your card details to pay the fee. The card is sent to Stripe, not this site.';
+
+  const openPayDialog = () => {
+    if (copy) copy.textContent = payCopy();
+    if (payError) payError.textContent = '';
+    dialog.hidden = false;
+    document.documentElement.classList.add('ggaia-pay-open');
+    const title = document.querySelector('#ggaia-pay-title');
+    if (title) title.focus();
+  };
+
+  const closePayDialog = () => {
+    dialog.hidden = true;
+    document.documentElement.classList.remove('ggaia-pay-open');
+  };
+
+  const dismissPayDialog = () => {
+    if (dialog.hidden) return;
+    closePayDialog();
+    if (entry && button.textContent !== 'Paid') {
+      sending = false;
+      button.disabled = false;
+      button.textContent = 'Continue payment →';
+    }
+  };
+
+  if (closeBtn) closeBtn.addEventListener('click', dismissPayDialog);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') dismissPayDialog();
+  });
+
   const refreshState = async () => {
     if (!config.stateUrl || !entry) return;
 
@@ -113,6 +154,12 @@
   button.addEventListener('click', async () => {
     if (sending) return;
     sending = true;
+
+    if (entry && panel.childNodes.length && button.textContent !== 'Paid') {
+      sending = false;
+      openPayDialog();
+      return;
+    }
 
     const data = draft();
     const projects = Array.isArray(data.projects) ? data.projects : [];
@@ -165,7 +212,6 @@
         if (!stored.ok) throw new Error(saved.message || 'The entry did not go through. Try again.');
 
         entry = saved;
-        say('Entry ' + (saved.reference || '') + ' saved. Complete the payment below.');
         window.dispatchEvent(new CustomEvent('ggaia:entry-submitted', {detail: saved}));
       }
 
@@ -179,6 +225,7 @@
       if (!intent.ok) throw new Error(payment.message || 'Payment could not start. Try again.');
 
       if (payment.status === 'paid') {
+        closePayDialog();
         say('This entry is already paid. Reference ' + (payment.reference || entry.reference) + '.');
         button.textContent = 'Paid';
         return;
@@ -188,7 +235,6 @@
       const stripe = Stripe(payment.publishable);
       const elements = stripe.elements({clientSecret: payment.client_secret});
       const element = elements.create('payment');
-      panel.hidden = false;
       panel.innerHTML = '';
       const mount = document.createElement('div');
       panel.appendChild(mount);
@@ -200,13 +246,15 @@
       pay.textContent = 'Pay $' + Number(payment.amount).toLocaleString('en-US') + ' →';
       panel.appendChild(pay);
 
+      openPayDialog();
+
       let paying = false;
       pay.addEventListener('click', async () => {
         if (paying) return;
         paying = true;
         pay.disabled = true;
         pay.textContent = 'Processing…';
-        fail('');
+        failPay('');
 
         const result = await stripe.confirmPayment({
           elements,
@@ -215,7 +263,7 @@
         });
 
         if (result.error) {
-          fail(result.error.message || 'The payment did not go through.');
+          failPay(result.error.message || 'The payment did not go through.');
           await refreshState();
           paying = false;
           pay.disabled = false;
@@ -223,14 +271,15 @@
           return;
         }
 
+        closePayDialog();
         say('Payment received. Your reference is ' + (entry.reference || '') + '. Keep this reference for your records.');
         button.textContent = 'Paid';
-        panel.hidden = true;
       });
 
       button.textContent = 'Entry saved';
     } catch (e) {
       sending = false;
+      closePayDialog();
       button.disabled = false;
       button.textContent = label;
       fail(String(e.message || e));
