@@ -47,8 +47,9 @@ ggaia-2027/
     shortcodes.php, template-tags.php, nav-walker.php, install.php
   assets/
     css/                    the design's own stylesheets, plus payment.css
+                            and entry-confirm.css
     js/                     the design's entry.js, plus entry-submit.js,
-                            entry-payment.js
+                            entry-payment.js, entry-confirm.js
     img/, worksheet.txt
 ```
 

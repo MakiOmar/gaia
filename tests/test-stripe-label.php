@@ -56,6 +56,69 @@ test(
 );
 
 test(
+	'stripe state: a declined card is payment_failed, not requires_payment_method',
+	static function () {
+		assert_same(
+			'payment_failed',
+			ggaia_entry_stripe_state_from_intent(
+				array(
+					'status'             => 'requires_payment_method',
+					'last_payment_error' => array(
+						'code'    => 'card_declined',
+						'message' => 'Your card was declined.',
+					),
+				)
+			)
+		);
+	}
+);
+
+test(
+	'stripe state: an abandoned intent without an error keeps Stripe status',
+	static function () {
+		assert_same(
+			'requires_payment_method',
+			ggaia_entry_stripe_state_from_intent(
+				array(
+					'status' => 'requires_payment_method',
+				)
+			)
+		);
+	}
+);
+
+test(
+	'stripe state: succeeded wins over a leftover error object',
+	static function () {
+		assert_same(
+			'succeeded',
+			ggaia_entry_stripe_state_from_intent(
+				array(
+					'status'             => 'succeeded',
+					'last_payment_error' => array(
+						'code' => 'card_declined',
+					),
+				)
+			)
+		);
+	}
+);
+
+test(
+	'stripe state: canceled is canceled',
+	static function () {
+		assert_same(
+			'canceled',
+			ggaia_entry_stripe_state_from_intent(
+				array(
+					'status' => 'canceled',
+				)
+			)
+		);
+	}
+);
+
+test(
 	'stripe column: no intent and no state is a dash',
 	static function () {
 		assert_same(

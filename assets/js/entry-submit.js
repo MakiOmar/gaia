@@ -50,12 +50,14 @@
 
   button.addEventListener('click', async () => {
     if (sending) return;
+    sending = true;
 
     const data = draft();
     const projects = Array.isArray(data.projects) ? data.projects : [];
     const files = Array.isArray(window.ggaiaEntryFiles) ? window.ggaiaEntryFiles : [];
 
     if (!projects.length || files.length !== projects.length || files.some((f) => !f)) {
+      sending = false;
       if (error) error.textContent = 'Attach one evidence PDF for each project before submitting.';
       return;
     }
@@ -65,8 +67,19 @@
     const consentTerms = document.getElementById('terms');
 
     if (!consentTruth || !consentTerms || !consentTruth.checked || !consentTerms.checked) {
+      sending = false;
       if (error) error.textContent = 'Tick both boxes to confirm the information and accept the terms before submitting.';
       return;
+    }
+
+    if (error) error.textContent = '';
+
+    if (typeof window.ggaiaConfirmSubmit === 'function') {
+      const ok = await window.ggaiaConfirmSubmit();
+      if (!ok) {
+        sending = false;
+        return;
+      }
     }
 
     const payload = {
@@ -99,11 +112,9 @@
     // field it finds is the one that trips it.
     body.append('ggaia_hp', value('ggaia_hp') || '');
 
-    sending = true;
     button.disabled = true;
     const label = button.textContent;
     button.textContent = 'Sending…';
-    if (error) error.textContent = '';
     if (ready) ready.textContent = '';
 
     try {

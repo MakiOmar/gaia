@@ -96,14 +96,30 @@
     if (error) error.textContent = message;
   };
 
+  const refreshState = async () => {
+    if (!config.stateUrl || !entry) return;
+
+    try {
+      await fetch(config.stateUrl, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-WP-Nonce': config.nonce},
+        body: JSON.stringify({entry: entry.id, token: entry.token})
+      });
+    } catch (e) {
+      // The row still updates when Check Stripe runs, or when the webhook arrives.
+    }
+  };
+
   button.addEventListener('click', async () => {
     if (sending) return;
+    sending = true;
 
     const data = draft();
     const projects = Array.isArray(data.projects) ? data.projects : [];
     const files = Array.isArray(window.ggaiaEntryFiles) ? window.ggaiaEntryFiles : [];
 
     if (!projects.length || files.length !== projects.length || files.some((f) => !f)) {
+      sending = false;
       fail('Attach one evidence PDF for each project before paying.');
       return;
     }
@@ -112,15 +128,24 @@
     const consentTerms = document.getElementById('terms');
 
     if (!consentTruth || !consentTerms || !consentTruth.checked || !consentTerms.checked) {
+      sending = false;
       fail('Tick both boxes to confirm the information and accept the terms before submitting.');
       return;
     }
 
-    sending = true;
+    fail('');
+
+    if (typeof window.ggaiaConfirmSubmit === 'function') {
+      const ok = await window.ggaiaConfirmSubmit();
+      if (!ok) {
+        sending = false;
+        return;
+      }
+    }
+
     button.disabled = true;
     const label = button.textContent;
     button.textContent = 'Preparing payment…';
-    fail('');
 
     try {
       if (!entry) {
@@ -175,7 +200,10 @@
       pay.textContent = 'Pay $' + Number(payment.amount).toLocaleString('en-US') + ' →';
       panel.appendChild(pay);
 
+      let paying = false;
       pay.addEventListener('click', async () => {
+        if (paying) return;
+        paying = true;
         pay.disabled = true;
         pay.textContent = 'Processing…';
         fail('');
@@ -188,6 +216,8 @@
 
         if (result.error) {
           fail(result.error.message || 'The payment did not go through.');
+          await refreshState();
+          paying = false;
           pay.disabled = false;
           pay.textContent = 'Pay $' + Number(payment.amount).toLocaleString('en-US') + ' →';
           return;
@@ -199,7 +229,6 @@
       });
 
       button.textContent = 'Entry saved';
-      sending = false;
     } catch (e) {
       sending = false;
       button.disabled = false;

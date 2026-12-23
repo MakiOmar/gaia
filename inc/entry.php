@@ -85,9 +85,27 @@ function ggaia_enqueue_entry(): void {
 	$categories = ggaia_entry_form_categories();
 
 	wp_enqueue_script(
+		'ggaia-entry-confirm',
+		ggaia_asset( 'js/entry-confirm.js' ),
+		array( 'ggaia-entry' ),
+		ggaia_asset_version( 'js/entry-confirm.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_enqueue_style(
+		'ggaia-entry-confirm',
+		ggaia_asset( 'css/entry-confirm.css' ),
+		array( 'ggaia-entry' ),
+		ggaia_asset_version( 'css/entry-confirm.css' )
+	);
+
+	wp_enqueue_script(
 		'ggaia-entry-payment',
 		ggaia_asset( 'js/entry-payment.js' ),
-		array( 'ggaia-entry' ),
+		array( 'ggaia-entry-confirm' ),
 		ggaia_asset_version( 'js/entry-payment.js' ),
 		array(
 			'in_footer' => true,
@@ -108,7 +126,7 @@ function ggaia_enqueue_entry(): void {
 	wp_enqueue_script(
 		'ggaia-entry-submit',
 		ggaia_asset( 'js/entry-submit.js' ),
-		array( 'ggaia-entry' ),
+		array( 'ggaia-entry-confirm' ),
 		ggaia_asset_version( 'js/entry-submit.js' ),
 		array(
 			'in_footer' => true,
@@ -126,6 +144,7 @@ function ggaia_enqueue_entry(): void {
 			'entriesOpen'      => ggaia_entry_window()['is_open'],
 			'entriesOpenDate'  => (string) ggaia_cycle( 'entries_open' ),
 			'restUrl'          => esc_url_raw( rest_url( 'ggaia/v1/payment-intent' ) ),
+			'stateUrl'         => esc_url_raw( rest_url( 'ggaia/v1/payment-state' ) ),
 			'entriesUrl'       => esc_url_raw( rest_url( 'ggaia/v1/entries' ) ),
 			'fees'             => array(
 				'early'      => (string) (int) ggaia_cycle( 'fee_early' ),
@@ -379,6 +398,134 @@ function ggaia_entry_stripe_label( array $row ): string {
 }
 
 /**
+ * Stripe's own status, with a declined card called out.
+ *
+ * After a card is declined Stripe often leaves the PaymentIntent on
+ * requires_payment_method, the same status as an intent that was created and never
+ * confirmed. last_payment_error is what distinguishes the two, and it comes from
+ * Stripe, not from the browser.
+ *
+ * @param array $intent PaymentIntent object from Stripe.
+ * @return string
+ */
+function ggaia_entry_stripe_state_from_intent( array $intent ): string {
+	$status = sanitize_text_field( (string) ( $intent['status'] ?? '' ) );
+
+	if ( 'succeeded' === $status ) {
+		return 'succeeded';
+	}
+
+	if ( 'canceled' === $status ) {
+		return 'canceled';
+	}
+
+	$error = $intent['last_payment_error'] ?? null;
+
+	if ( is_array( $error ) ) {
+		$code    = sanitize_text_field( (string) ( $error['code'] ?? '' ) );
+		$message = sanitize_text_field( (string) ( $error['message'] ?? '' ) );
+
+		if ( '' !== $code || '' !== $message ) {
+			return 'payment_failed';
+		}
+	}
+
+	return $status;
+}
+
+/**
+ * Write Stripe's view of an intent onto the entry.
+ *
+ * @param int   $id     Entry id.
+ * @param array $intent PaymentIntent object from Stripe.
+ * @return string The state that was stored.
+ */
+function ggaia_entry_record_stripe_state( int $id, array $intent ): string {
+	global $wpdb;
+
+	$state = ggaia_entry_stripe_state_from_intent( $intent );
+
+	if ( '' === $state ) {
+		$state = 'requires_payment_method';
+	}
+
+	$table = ggaia_entries_table();
+	$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$table,
+		array(
+			'payment_state'   => $state,
+			'payment_checked' => current_time( 'mysql' ),
+		),
+		array( 'id' => $id ),
+		array( '%s', '%s' ),
+		array( '%d' )
+	);
+
+	return $state;
+}
+
+/**
+ * Fetch a PaymentIntent from Stripe.
+ *
+ * @param string $intent_id Stripe id.
+ * @param int    $timeout   Seconds.
+ * @return array|WP_Error
+ */
+function ggaia_stripe_retrieve_intent( string $intent_id, int $timeout = 20 ) {
+	$intent_id = sanitize_text_field( $intent_id );
+
+	if ( '' === $intent_id ) {
+		return new WP_Error( 'ggaia_no_intent', __( 'No payment has been started.', 'ggaia' ), array( 'status' => 400 ) );
+	}
+
+	$response = wp_remote_get(
+		'https://api.stripe.com/v1/payment_intents/' . rawurlencode( $intent_id ),
+		array(
+			'timeout' => $timeout,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . ggaia_stripe_test_secret(),
+			),
+		)
+	);
+
+	if ( is_wp_error( $response ) ) {
+		return new WP_Error( 'ggaia_stripe_unreachable', __( 'Payment is temporarily unavailable. Try again in a moment.', 'ggaia' ), array( 'status' => 502 ) );
+	}
+
+	$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+	if ( ! is_array( $body ) || empty( $body['id'] ) ) {
+		return new WP_Error( 'ggaia_stripe_error', __( 'We could not read that payment. Try again in a moment.', 'ggaia' ), array( 'status' => 502 ) );
+	}
+
+	return $body;
+}
+
+/**
+ * Entry row for a payer who holds the access token.
+ *
+ * @param int    $id    Entry id.
+ * @param string $token Access token issued when the entry was stored.
+ * @return array|null
+ */
+function ggaia_entry_by_id_and_token( int $id, string $token ): ?array {
+	global $wpdb;
+
+	if ( $id < 1 || '' === $token ) {
+		return null;
+	}
+
+	$table = ggaia_entries_table();
+	$entry = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+
+	if ( ! $entry || ! hash_equals( (string) $entry['access_token'], $token ) ) {
+		return null;
+	}
+
+	return $entry;
+}
+
+/**
  * Whether configured Stripe keys look live while live mode is still off.
  *
  * @return bool
@@ -502,6 +649,18 @@ add_action( 'rest_api_init', 'ggaia_register_payment_route' );
  * The payment route. Registered always, refused unless payments are on.
  */
 function ggaia_register_payment_route(): void {
+	$entry_args = array(
+		'entry' => array(
+			'type'     => 'integer',
+			'required' => true,
+			'minimum'  => 1,
+		),
+		'token' => array(
+			'type'     => 'string',
+			'required' => true,
+		),
+	);
+
 	register_rest_route(
 		'ggaia/v1',
 		'/payment-intent',
@@ -509,30 +668,29 @@ function ggaia_register_payment_route(): void {
 			'methods'             => 'POST',
 			'permission_callback' => 'ggaia_payment_intent_permission',
 			'callback'            => 'ggaia_create_payment_intent',
-			'args'                => array(
-				'entry' => array(
-					'type'     => 'integer',
-					'required' => true,
-					'minimum'  => 1,
-				),
-				'token' => array(
-					'type'     => 'string',
-					'required' => true,
-				),
-			),
+			'args'                => $entry_args,
+		)
+	);
+
+	register_rest_route(
+		'ggaia/v1',
+		'/payment-state',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => 'ggaia_payment_page_permission',
+			'callback'            => 'ggaia_refresh_payment_state',
+			'args'                => $entry_args,
 		)
 	);
 }
 
 /**
- * Guard for the payment route: payments on, a valid REST nonce, and a bounded
- * number of intents per IP per hour. The form's own nonce is what makes this a
- * request from a page the site served, not a script that found the URL.
+ * Guard for the payment page routes: payments on and a valid REST nonce.
  *
  * @param WP_REST_Request $request Request.
  * @return true|WP_Error
  */
-function ggaia_payment_intent_permission( WP_REST_Request $request ) {
+function ggaia_payment_page_permission( WP_REST_Request $request ) {
 	if ( ! ggaia_entry_payment_available() ) {
 		return new WP_Error( 'ggaia_payments_off', __( 'Payment is not enabled.', 'ggaia' ), array( 'status' => 403 ) );
 	}
@@ -543,6 +701,23 @@ function ggaia_payment_intent_permission( WP_REST_Request $request ) {
 		ggaia_log_security( 'payment intent refused: bad nonce', array( 'ip' => ggaia_client_ip() ) );
 
 		return new WP_Error( 'ggaia_bad_nonce', __( 'This page has expired. Reload it and try again.', 'ggaia' ), array( 'status' => 403 ) );
+	}
+
+	return true;
+}
+
+/**
+ * Guard for creating a PaymentIntent: the page guard, then a bounded number of
+ * intents per IP per hour. Refreshing a declined card does not count against this.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return true|WP_Error
+ */
+function ggaia_payment_intent_permission( WP_REST_Request $request ) {
+	$ok = ggaia_payment_page_permission( $request );
+
+	if ( is_wp_error( $ok ) ) {
+		return $ok;
 	}
 
 	$key = 'ggaia_pi_' . md5( ggaia_client_ip() );
@@ -615,9 +790,9 @@ function ggaia_create_payment_intent( WP_REST_Request $request ) {
 	$table = ggaia_entries_table();
 	$id    = (int) $request['entry'];
 	$token = (string) $request['token'];
-	$entry = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$entry = ggaia_entry_by_id_and_token( $id, $token );
 
-	if ( ! $entry || ! hash_equals( (string) $entry['access_token'], $token ) ) {
+	if ( ! $entry ) {
 		ggaia_log_security( 'payment intent refused: entry token', array( 'ip' => ggaia_client_ip() ) );
 
 		return new WP_Error( 'ggaia_bad_entry', __( 'That entry could not be found. Reload the page and try again.', 'ggaia' ), array( 'status' => 403 ) );
@@ -653,47 +828,36 @@ function ggaia_create_payment_intent( WP_REST_Request $request ) {
 	$reuse_statuses = array( 'requires_payment_method', 'requires_confirmation', 'requires_action', 'processing' );
 
 	if ( '' !== (string) $entry['payment_intent'] ) {
-		$existing = wp_remote_get(
-			'https://api.stripe.com/v1/payment_intents/' . rawurlencode( (string) $entry['payment_intent'] ),
-			array(
-				'timeout' => 20,
-				'headers' => array(
-					'Authorization' => 'Bearer ' . ggaia_stripe_test_secret(),
-				),
-			)
-		);
+		$body = ggaia_stripe_retrieve_intent( (string) $entry['payment_intent'] );
 
-		if ( ! is_wp_error( $existing ) ) {
-			$body = json_decode( (string) wp_remote_retrieve_body( $existing ), true );
+		if ( ! is_wp_error( $body ) && ggaia_stripe_event_matches_entry( $body, $entry ) ) {
+			ggaia_entry_record_stripe_state( $id, $body );
+			$status = (string) ( $body['status'] ?? '' );
 
-			if ( is_array( $body ) && ggaia_stripe_event_matches_entry( $body, $entry ) ) {
-				$status = (string) ( $body['status'] ?? '' );
+			if ( 'succeeded' === $status ) {
+				ggaia_entry_mark_paid( $id, (string) $entry['payment_intent'], 'intent_reuse' );
 
-				if ( 'succeeded' === $status ) {
-					ggaia_entry_mark_paid( $id, (string) $entry['payment_intent'], 'intent_reuse' );
+				return new WP_REST_Response(
+					array(
+						'status'    => 'paid',
+						'amount'    => $amount,
+						'reference' => sprintf( 'GGAIA-%04d', $id ),
+					),
+					200
+				);
+			}
 
-					return new WP_REST_Response(
-						array(
-							'status'    => 'paid',
-							'amount'    => $amount,
-							'reference' => sprintf( 'GGAIA-%04d', $id ),
-						),
-						200
-					);
-				}
-
-				if ( in_array( $status, $reuse_statuses, true ) && ! empty( $body['client_secret'] ) ) {
-					return new WP_REST_Response(
-						array(
-							'client_secret' => (string) $body['client_secret'],
-							'publishable'   => ggaia_stripe_test_publishable(),
-							'amount'        => $amount,
-							'currency'      => 'usd',
-							'reference'     => sprintf( 'GGAIA-%04d', $id ),
-						),
-						200
-					);
-				}
+			if ( in_array( $status, $reuse_statuses, true ) && ! empty( $body['client_secret'] ) ) {
+				return new WP_REST_Response(
+					array(
+						'client_secret' => (string) $body['client_secret'],
+						'publishable'   => ggaia_stripe_test_publishable(),
+						'amount'        => $amount,
+						'currency'      => 'usd',
+						'reference'     => sprintf( 'GGAIA-%04d', $id ),
+					),
+					200
+				);
 			}
 		}
 	}
@@ -737,7 +901,11 @@ function ggaia_create_payment_intent( WP_REST_Request $request ) {
 		return new WP_Error( 'ggaia_stripe_error', __( 'We could not start the payment. Try again in a moment.', 'ggaia' ), array( 'status' => 502 ) );
 	}
 
-	$pi_status = sanitize_text_field( (string) ( $body['status'] ?? 'requires_payment_method' ) );
+	$pi_status = ggaia_entry_stripe_state_from_intent( $body );
+
+	if ( '' === $pi_status ) {
+		$pi_status = 'requires_payment_method';
+	}
 
 	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->prepare(
@@ -758,6 +926,94 @@ function ggaia_create_payment_intent( WP_REST_Request $request ) {
 			'amount'        => $amount,
 			'currency'      => 'usd',
 			'reference'     => sprintf( 'GGAIA-%04d', $id ),
+		),
+		200
+	);
+}
+
+/**
+ * Ask Stripe what happened to this entry's PaymentIntent and store that state.
+ *
+ * The browser may call this after a card is declined. The outcome is still
+ * Stripe's: the client only names the entry it already holds a token for.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response|WP_Error
+ */
+function ggaia_refresh_payment_state( WP_REST_Request $request ) {
+	$id    = (int) $request['entry'];
+	$token = (string) $request['token'];
+	$entry = ggaia_entry_by_id_and_token( $id, $token );
+
+	if ( ! $entry ) {
+		ggaia_log_security( 'payment state refused: entry token', array( 'ip' => ggaia_client_ip() ) );
+
+		return new WP_Error( 'ggaia_bad_entry', __( 'That entry could not be found. Reload the page and try again.', 'ggaia' ), array( 'status' => 403 ) );
+	}
+
+	$reference = sprintf( 'GGAIA-%04d', $id );
+
+	if ( 'paid' === $entry['status'] ) {
+		return new WP_REST_Response(
+			array(
+				'status'        => 'paid',
+				'payment_state' => 'succeeded',
+				'reference'     => $reference,
+			),
+			200
+		);
+	}
+
+	if ( '' === (string) $entry['payment_intent'] ) {
+		return new WP_REST_Response(
+			array(
+				'status'        => (string) $entry['status'],
+				'payment_state' => (string) ( $entry['payment_state'] ?? '' ),
+				'reference'     => $reference,
+			),
+			200
+		);
+	}
+
+	$body = ggaia_stripe_retrieve_intent( (string) $entry['payment_intent'] );
+
+	if ( is_wp_error( $body ) ) {
+		return $body;
+	}
+
+	if ( ! ggaia_stripe_event_matches_entry( $body, $entry ) ) {
+		ggaia_log_security( 'payment state ignored: mismatch', array( 'entry' => $id ) );
+
+		return new WP_REST_Response(
+			array(
+				'status'        => (string) $entry['status'],
+				'payment_state' => (string) ( $entry['payment_state'] ?? '' ),
+				'reference'     => $reference,
+			),
+			200
+		);
+	}
+
+	if ( 'succeeded' === (string) ( $body['status'] ?? '' ) ) {
+		ggaia_entry_mark_paid( $id, (string) $body['id'], 'state_refresh' );
+
+		return new WP_REST_Response(
+			array(
+				'status'        => 'paid',
+				'payment_state' => 'succeeded',
+				'reference'     => $reference,
+			),
+			200
+		);
+	}
+
+	$state = ggaia_entry_record_stripe_state( $id, $body );
+
+	return new WP_REST_Response(
+		array(
+			'status'        => (string) $entry['status'],
+			'payment_state' => $state,
+			'reference'     => $reference,
 		),
 		200
 	);
@@ -864,7 +1120,14 @@ function ggaia_handle_stripe_webhook( WP_REST_Request $request ) {
 			return new WP_REST_Response( array( 'received' => true, 'ignored' => 'intent mismatch' ), 200 );
 		}
 
-		$fail_state = 'payment_intent.canceled' === $event['type'] ? 'canceled' : 'payment_failed';
+		$fail_state = ggaia_entry_stripe_state_from_intent( $intent );
+
+		if ( 'payment_intent.canceled' === $event['type'] ) {
+			$fail_state = 'canceled';
+		} elseif ( 'succeeded' !== $fail_state ) {
+			$fail_state = 'payment_failed';
+		}
+
 		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$table,
 			array(

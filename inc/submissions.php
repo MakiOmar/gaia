@@ -1696,21 +1696,18 @@ function ggaia_reconcile_entries(): array {
 		$id     = (int) $row['id'];
 		$intent = (string) $row['payment_intent'];
 
-		$response = wp_remote_get(
-			'https://api.stripe.com/v1/payment_intents/' . rawurlencode( $intent ),
-			array(
-				'timeout' => 8,
-				'headers' => array( 'Authorization' => 'Bearer ' . $secret ),
-			)
-		);
+		$body = ggaia_stripe_retrieve_intent( $intent, 8 );
 
-		if ( is_wp_error( $response ) ) {
+		if ( is_wp_error( $body ) ) {
 			$results[] = array( 'id' => (string) $id, 'result' => 'unreachable' );
 			continue;
 		}
 
-		$body  = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-		$state = is_array( $body ) && isset( $body['status'] ) ? sanitize_text_field( (string) $body['status'] ) : 'unknown';
+		$state = ggaia_entry_stripe_state_from_intent( $body );
+
+		if ( '' === $state ) {
+			$state = 'unknown';
+		}
 
 		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$table,
