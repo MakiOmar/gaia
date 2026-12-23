@@ -1,0 +1,62 @@
+<?php
+/**
+ * Confirmation before submit, double-click lock, decline refresh.
+ *
+ * @package GGAIA\Tests
+ */
+
+// phpcs:disable
+
+test(
+	'confirm: the review step has a confirmation panel',
+	static function () {
+		$html = (string) file_get_contents( GGAIA_DIR . '/page-templates/template-entry.php' );
+
+		assert_contains( 'id="ggaia-confirm"', $html );
+		assert_contains( 'id="ggaia-confirm-back"', $html );
+		assert_contains( 'id="ggaia-confirm-go"', $html );
+		assert_contains( 'Confirm your application', $html );
+		assert_contains( 'Back to edit', $html );
+	}
+);
+
+test(
+	'confirm: pay and submit wait on the confirmation',
+	static function () {
+		$confirm = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-confirm.js' );
+		$payment = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-payment.js' );
+		$submit  = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-submit.js' );
+
+		assert_contains( 'window.ggaiaConfirmSubmit', $confirm );
+		assert_contains( 'ggaiaConfirmSubmit', $payment );
+		assert_contains( 'ggaiaConfirmSubmit', $submit );
+		assert_contains( 'Confirm and pay', $confirm );
+	}
+);
+
+test(
+	'confirm: a second click is ignored while the first is in flight',
+	static function () {
+		$payment = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-payment.js' );
+		$submit  = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-submit.js' );
+
+		assert_contains( "if (sending) return;\n    sending = true;", $payment );
+		assert_contains( "if (sending) return;\n    sending = true;", $submit );
+		assert_contains( 'if (paying) return;', $payment );
+		assert_contains( 'paying = true;', $payment );
+	}
+);
+
+test(
+	'confirm: a declined card asks the server to read Stripe, not the browser',
+	static function () {
+		$payment = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry-payment.js' );
+		$php     = (string) file_get_contents( GGAIA_DIR . '/inc/entry.php' );
+
+		assert_contains( 'config.stateUrl', $payment );
+		assert_contains( 'await refreshState()', $payment );
+		assert_contains( 'ggaia/v1/payment-state', $php );
+		assert_contains( 'ggaia_refresh_payment_state', $php );
+		assert_false( false !== strpos( $payment, 'last_payment_error' ) );
+	}
+);

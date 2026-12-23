@@ -89,6 +89,16 @@ $ggaia_standard_label = sprintf( 'Standard · %s to %s %s', gmdate( 'j F', $ggai
 <label class="agree"><input type="checkbox" id="truth" required><?php esc_html_e( 'I confirm the information is accurate and I have permission to submit the materials.', 'ggaia' ); ?></label>
 <label class="agree"><input type="checkbox" id="terms" required><?php esc_html_e( 'I agree to the', 'ggaia' ); ?> <a href="/terms-and-conditions/" target="_blank"><?php esc_html_e( 'terms and conditions', 'ggaia' ); ?></a> <?php esc_html_e( 'and have read the', 'ggaia' ); ?> <a href="/privacy-policy/" target="_blank"><?php esc_html_e( 'privacy policy', 'ggaia' ); ?></a>.</label>
 <p id="ready" role="status"></p>
+<div id="ggaia-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ggaia-confirm-title">
+<h3 id="ggaia-confirm-title"><?php esc_html_e( 'Confirm your application', 'ggaia' ); ?></h3>
+<p><?php esc_html_e( 'Check these details and the fee. You can go back and edit before this is sent.', 'ggaia' ); ?></p>
+<dl id="ggaia-confirm-summary"></dl>
+<p id="ggaia-confirm-fee"></p>
+<div id="ggaia-confirm-actions">
+<button type="button" id="ggaia-confirm-back"><?php esc_html_e( 'Back to edit', 'ggaia' ); ?></button>
+<button type="button" class="primary" id="ggaia-confirm-go"><?php esc_html_e( 'Confirm and submit →', 'ggaia' ); ?></button>
+</div>
+</div>
 <?php $ggaia_window = ggaia_entry_window(); ?>
 <?php if ( ! $ggaia_window['is_open'] ) : ?>
 <p class="entry-closed" role="status"><?php echo esc_html( 'after' === $ggaia_window['state'] ? sprintf( /* translators: %s: date. */ __( 'Entries are closed. The %s entry period ended on %s.', 'ggaia' ), (string) ggaia_cycle( 'cycle_year' ), date_i18n( 'j F Y', (int) $ggaia_window['close'] ) ) : sprintf( /* translators: %s: date. */ __( 'Entries are closed. The form opens on %s.', 'ggaia' ), date_i18n( 'j F Y', (int) $ggaia_window['open'] ) ) ); ?></p>

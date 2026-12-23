@@ -1,0 +1,10 @@
+/* Last pause before Pay / Submit: restates the applicant, projects and fee. */
+#ggaia-confirm{margin:22px 0;padding:22px 24px;border:1px solid #d5d1d5;border-radius:8px;background:#f7f5f8}
+#ggaia-confirm h3{margin:0 0 8px;font-size:24px}
+#ggaia-confirm p{margin:0 0 12px;font-weight:400}
+#ggaia-confirm-summary{display:grid;grid-template-columns:minmax(8rem,30%) 1fr;gap:10px 16px;margin:16px 0}
+#ggaia-confirm-summary dt{font-weight:700}
+#ggaia-confirm-summary dd{margin:0;overflow-wrap:anywhere}
+#ggaia-confirm-fee{font-weight:700;font-size:21px;margin:16px 0}
+#ggaia-confirm-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:740px){#ggaia-confirm-summary{grid-template-columns:1fr}}
