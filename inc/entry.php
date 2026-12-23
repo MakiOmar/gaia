@@ -350,6 +350,35 @@ function ggaia_entry_payment_available(): bool {
 }
 
 /**
+ * What the Entries list should show in the Stripe column.
+ *
+ * The payment_state column is written by the webhook, a new PaymentIntent, and Check Stripe.
+ * Older paid rows may have an empty state, so the list falls back to the entry
+ * status and whether an intent exists rather than showing a dash for both
+ * "never started" and "paid".
+ *
+ * @param array $row Entry row.
+ * @return string
+ */
+function ggaia_entry_stripe_label( array $row ): string {
+	$state = trim( (string) ( $row['payment_state'] ?? '' ) );
+
+	if ( '' !== $state ) {
+		return $state;
+	}
+
+	if ( 'paid' === (string) ( $row['status'] ?? '' ) ) {
+		return 'succeeded';
+	}
+
+	if ( '' !== (string) ( $row['payment_intent'] ?? '' ) ) {
+		return 'started';
+	}
+
+	return '—';
+}
+
+/**
  * Whether configured Stripe keys look live while live mode is still off.
  *
  * @return bool
@@ -422,9 +451,11 @@ function ggaia_entry_mark_paid( int $id, string $intent_id, string $route ): boo
 
 	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->prepare(
-			"UPDATE {$table} SET status = %s, payment_intent = %s, paid_at = %s WHERE id = %d AND status <> %s",
+			"UPDATE {$table} SET status = %s, payment_intent = %s, paid_at = %s, payment_state = %s, payment_checked = %s WHERE id = %d AND status <> %s",
 			'paid',
 			$intent_id,
+			$paid,
+			'succeeded',
 			$paid,
 			$id,
 			'paid'
@@ -706,11 +737,15 @@ function ggaia_create_payment_intent( WP_REST_Request $request ) {
 		return new WP_Error( 'ggaia_stripe_error', __( 'We could not start the payment. Try again in a moment.', 'ggaia' ), array( 'status' => 502 ) );
 	}
 
-	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$pi_status = sanitize_text_field( (string) ( $body['status'] ?? 'requires_payment_method' ) );
+
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->prepare(
-			"UPDATE {$table} SET payment_intent = %s, status = %s WHERE id = %d AND status <> %s",
+			"UPDATE {$table} SET payment_intent = %s, status = %s, payment_state = %s, payment_checked = %s WHERE id = %d AND status <> %s",
 			sanitize_text_field( (string) $body['id'] ),
 			'awaiting_payment',
+			$pi_status,
+			current_time( 'mysql' ),
 			$id,
 			'paid'
 		)
@@ -828,6 +863,18 @@ function ggaia_handle_stripe_webhook( WP_REST_Request $request ) {
 		if ( '' !== $stored && '' !== $intent_id && ! hash_equals( $stored, $intent_id ) ) {
 			return new WP_REST_Response( array( 'received' => true, 'ignored' => 'intent mismatch' ), 200 );
 		}
+
+		$fail_state = 'payment_intent.canceled' === $event['type'] ? 'canceled' : 'payment_failed';
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$table,
+			array(
+				'payment_state'   => $fail_state,
+				'payment_checked' => current_time( 'mysql' ),
+			),
+			array( 'id' => $id ),
+			array( '%s', '%s' ),
+			array( '%d' )
+		);
 
 		return new WP_REST_Response( array( 'received' => true, 'status' => (string) $entry['status'] ), 200 );
 	}

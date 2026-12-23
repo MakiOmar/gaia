@@ -1258,7 +1258,7 @@ function ggaia_entries_screen(): void {
 
 	$where_sql = implode( ' AND ', $where );
 	$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}";
-	$list_sql  = "SELECT id, created_at, status, payment_state, organization, contact, email, category, category_name, projects, total, pdf_path FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d";
+	$list_sql  = "SELECT id, created_at, status, payment_state, payment_intent, organization, contact, email, category, category_name, projects, total, pdf_path FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d";
 
 	if ( $params ) {
 		$total = (int) $wpdb->get_var( $wpdb->prepare( $count_sql, $params ) ); // phpcs:ignore WordPress.DB
@@ -1365,7 +1365,7 @@ function ggaia_entries_screen(): void {
 						<td><?php echo esc_html( (string) (int) $row['projects'] ); ?></td>
 						<td><?php echo esc_html( 'USD ' . number_format_i18n( (int) $row['total'] ) ); ?></td>
 						<td><?php echo esc_html( ggaia_entry_status_label( (string) $row['status'] ) ); ?></td>
-						<td><?php echo esc_html( '' !== (string) $row['payment_state'] ? (string) $row['payment_state'] : '—' ); ?></td>
+						<td><?php echo esc_html( ggaia_entry_stripe_label( $row ) ); ?></td>
 						<td>
 							<?php if ( current_user_can( GGAIA_ENTRY_DELETE_CAP ) ) : ?>
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline" onsubmit="return confirm('Delete this entry and its file?');">
@@ -1467,7 +1467,7 @@ function ggaia_entry_detail( array $entry ): void {
 				__( 'Fee total', 'ggaia' )     => 'USD ' . number_format_i18n( (int) $entry['total'] ) . ( (int) $entry['early'] ? ' (early)' : ' (standard)' ),
 				__( 'Payment', 'ggaia' )       => ( 'paid' === $entry['status'] ? __( 'Paid', 'ggaia' ) : __( 'Not paid', 'ggaia' ) ) . ( '' !== (string) $entry['payment_intent'] ? ' · ' . $entry['payment_intent'] : '' ),
 				__( 'Paid at', 'ggaia' )       => (string) ( $entry['paid_at'] ?? '' ),
-				__( 'Stripe status', 'ggaia' ) => (string) ( $entry['payment_state'] ?? '' ) . ( ! empty( $entry['payment_checked'] ) ? ' · checked ' . (string) $entry['payment_checked'] : '' ),
+				__( 'Stripe status', 'ggaia' ) => ggaia_entry_stripe_label( $entry ) . ( ! empty( $entry['payment_checked'] ) ? ' · checked ' . (string) $entry['payment_checked'] : '' ),
 				__( 'Consent', 'ggaia' )       => ggaia_entry_consent_label( $payload ),
 			);
 

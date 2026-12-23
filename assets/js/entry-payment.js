@@ -141,6 +141,7 @@
 
         entry = saved;
         say('Entry ' + (saved.reference || '') + ' saved. Complete the payment below.');
+        window.dispatchEvent(new CustomEvent('ggaia:entry-submitted', {detail: saved}));
       }
 
       const intent = await fetch(config.restUrl, {
@@ -192,7 +193,7 @@
           return;
         }
 
-        say('Payment received. Your reference is ' + (entry.reference || '') + '. A receipt is on its way from Stripe.');
+        say('Payment received. Your reference is ' + (entry.reference || '') + '. Keep this reference for your records.');
         button.textContent = 'Paid';
         panel.hidden = true;
       });
