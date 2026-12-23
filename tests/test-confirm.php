@@ -95,5 +95,7 @@ test(
 		assert_contains( '#ggaia-pay-sheet:focus{outline:none}', $css );
 		assert_contains( '#ggaia-pay-sheet:focus-visible', $css );
 		assert_contains( '#ggaia-pay-actions', $css );
+		assert_contains( 'overflow-x:hidden', $css );
+		assert_contains( "result.error.type === 'card_error'", $payment );
 	}
 );
