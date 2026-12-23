@@ -112,12 +112,14 @@ $ggaia_standard_label = sprintf( 'Standard · %s to %s %s', gmdate( 'j F', $ggai
 <label><?php esc_html_e( 'Leave this field empty', 'ggaia' ); ?><input type="text" name="ggaia_hp" id="ggaia_hp" value="" tabindex="-1" autocomplete="off"></label>
 </div>
 <div id="ggaia-pay-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="ggaia-pay-title">
-<div id="ggaia-pay-sheet">
-<h3 id="ggaia-pay-title" tabindex="-1"><?php esc_html_e( 'Pay your entry fee', 'ggaia' ); ?></h3>
+<div id="ggaia-pay-sheet" tabindex="-1">
+<h3 id="ggaia-pay-title"><?php esc_html_e( 'Pay your entry fee', 'ggaia' ); ?></h3>
 <p id="ggaia-pay-copy"></p>
 <p id="ggaia-pay-error" role="alert"></p>
 <div id="ggaia-pay-panel"></div>
+<div id="ggaia-pay-actions">
 <button type="button" id="ggaia-pay-close"><?php esc_html_e( 'Close', 'ggaia' ); ?></button>
+</div>
 </div>
 </div>
 </section>

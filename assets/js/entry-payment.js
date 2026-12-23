@@ -14,11 +14,13 @@
   const button = document.querySelector('#ggaia-pay');
   const panel = document.querySelector('#ggaia-pay-panel');
   const dialog = document.querySelector('#ggaia-pay-dialog');
+  const sheet = document.querySelector('#ggaia-pay-sheet');
   const copy = document.querySelector('#ggaia-pay-copy');
   const payError = document.querySelector('#ggaia-pay-error');
+  const actions = document.querySelector('#ggaia-pay-actions');
   const closeBtn = document.querySelector('#ggaia-pay-close');
 
-  if (!config || !form || !button || !panel || !dialog || !config.paymentAvailable) return;
+  if (!config || !form || !button || !panel || !dialog || !actions || !config.paymentAvailable) return;
 
   const ready = document.querySelector('#ready');
   const error = document.querySelector('#error');
@@ -113,8 +115,7 @@
     if (payError) payError.textContent = '';
     dialog.hidden = false;
     document.documentElement.classList.add('ggaia-pay-open');
-    const title = document.querySelector('#ggaia-pay-title');
-    if (title) title.focus();
+    if (sheet) sheet.focus({preventScroll: true});
   };
 
   const closePayDialog = () => {
@@ -244,7 +245,8 @@
       pay.type = 'button';
       pay.className = 'primary';
       pay.textContent = 'Pay $' + Number(payment.amount).toLocaleString('en-US') + ' →';
-      panel.appendChild(pay);
+      actions.querySelectorAll('button.primary').forEach((old) => old.remove());
+      actions.insertBefore(pay, closeBtn || null);
 
       openPayDialog();
 

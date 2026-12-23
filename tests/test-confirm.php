@@ -83,10 +83,17 @@ test(
 		assert_contains( 'id="ggaia-pay-dialog"', $html );
 		assert_contains( 'id="ggaia-pay-copy"', $html );
 		assert_contains( 'id="ggaia-pay-close"', $html );
+		assert_contains( 'id="ggaia-pay-actions"', $html );
+		assert_contains( 'id="ggaia-pay-sheet"', $html );
 		assert_contains( 'openPayDialog', $payment );
+		assert_contains( 'sheet.focus', $payment );
+		assert_false( false !== strpos( $payment, 'title.focus' ) );
 		assert_contains( 'Enter your card details to pay the fee.', $payment );
 		assert_false( false !== strpos( $payment, 'Complete the payment below.' ) );
 		assert_contains( 'position:fixed', $css );
 		assert_contains( '#ggaia-pay-dialog:not([hidden]){display:flex}', $css );
+		assert_contains( '#ggaia-pay-sheet:focus{outline:none}', $css );
+		assert_contains( '#ggaia-pay-sheet:focus-visible', $css );
+		assert_contains( '#ggaia-pay-actions', $css );
 	}
 );
