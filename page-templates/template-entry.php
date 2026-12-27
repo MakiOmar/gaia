@@ -88,6 +88,10 @@ $ggaia_standard_label = sprintf( 'Standard · %s to %s %s', gmdate( 'j F', $ggai
 <!-- No name: entry.js persists every named control, then resetConsent() unchecks these on any edit. -->
 <label class="agree"><input type="checkbox" id="truth" required><?php esc_html_e( 'I confirm the information is accurate and I have permission to submit the materials.', 'ggaia' ); ?></label>
 <label class="agree"><input type="checkbox" id="terms" required><?php esc_html_e( 'I agree to the', 'ggaia' ); ?> <a href="/terms-and-conditions/" target="_blank"><?php esc_html_e( 'terms and conditions', 'ggaia' ); ?></a> <?php esc_html_e( 'and have read the', 'ggaia' ); ?> <a href="/privacy-policy/" target="_blank"><?php esc_html_e( 'privacy policy', 'ggaia' ); ?></a>.</label>
+<?php if ( ggaia_entry_newsletter_available() ) : ?>
+<!-- No name: same draft persistence rules as the consent boxes above. -->
+<label class="agree"><input type="checkbox" id="newsletter"><?php echo esc_html( ggaia_entry_newsletter_consent_text() ); ?></label>
+<?php endif; ?>
 <p id="ready" role="status"></p>
 <div id="ggaia-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ggaia-confirm-title">
 <h3 id="ggaia-confirm-title"><?php esc_html_e( 'Confirm your application', 'ggaia' ); ?></h3>

@@ -10,6 +10,12 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
+## Latest context (newsletter opt-in, theme 1.9.33)
+
+Entry form step 5: optional newsletter checkbox when `GGAIA_MAILERLITE_*` constants and Settings → Award cycle switch are on. Opt-in consent stored in `payload.consent.newsletter`; MailerLite upsert after DB insert (`inc/mailerlite.php`), never `resubscribe`. Team sees outcome in Entries detail and notification email.
+
+---
+
 ## Latest context (category name snapshot, theme 1.9.22)
 
 Instinct follow-up after staging3 on 1.9.21: keep `category` as the slug; snapshot the title at submit; show that name in the Entries table and the notification email; strip tags from titles when the form list is built. Live lookup was rejected so a later rename cannot rewrite an archive. Old rows with an empty snapshot still show the slug.

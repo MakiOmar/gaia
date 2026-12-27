@@ -887,6 +887,12 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 		return $consent;
 	}
 
+	$newsletter_consent = ggaia_entry_newsletter_consent_fragment( $payload );
+
+	if ( $newsletter_consent ) {
+		$consent['newsletter'] = $newsletter_consent;
+	}
+
 	$uploads = ggaia_entry_uploaded_pdfs( $request->get_file_params() );
 	$needed  = (int) $valid['project_count'];
 	$refs    = ggaia_entry_pdf_refs_from_payload( $payload, $needed );
@@ -1085,7 +1091,31 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 
 	ggaia_audit( 'entry_received', 'entry', $id, '', $row['organization'] . ' · USD ' . $total );
 
-	ggaia_notify_entry( $id, $row, $valid );
+	if ( ! empty( $consent['newsletter']['opted_in'] ) ) {
+		$ml_fields = array();
+
+		if ( '' !== trim( $valid['first'] ) ) {
+			$ml_fields['name'] = $valid['first'];
+		}
+
+		if ( '' !== trim( $valid['last'] ) ) {
+			$ml_fields['last_name'] = $valid['last'];
+		}
+
+		ggaia_entry_newsletter_fulfill( $id, $valid['email'], $consent, $ml_fields );
+		$clean_payload['consent'] = $consent;
+		$row['payload']           = wp_json_encode( $clean_payload );
+
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			ggaia_entries_table(),
+			array( 'payload' => $row['payload'] ),
+			array( 'id' => $id ),
+			array( '%s' ),
+			array( '%d' )
+		);
+	}
+
+	ggaia_notify_entry( $id, $row, $valid, $clean_payload );
 
 	return new WP_REST_Response(
 		array(
@@ -1103,11 +1133,12 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
  * Tell the award's own address that an entry arrived. The address comes from the
  * settings, which default to what the contact page publishes.
  *
- * @param int   $id      Entry id.
- * @param array $row     Stored row.
- * @param array $valid   Validated fields.
+ * @param int   $id             Entry id.
+ * @param array $row            Stored row.
+ * @param array $valid          Validated fields.
+ * @param array $stored_payload Payload as stored (after any MailerLite update).
  */
-function ggaia_notify_entry( int $id, array $row, array $valid ): void {
+function ggaia_notify_entry( int $id, array $row, array $valid, array $stored_payload = array() ): void {
 	$to = sanitize_email( (string) ggaia_cycle( 'notify_email' ) );
 
 	if ( ! is_email( $to ) ) {
@@ -1154,6 +1185,7 @@ function ggaia_notify_entry( int $id, array $row, array $valid ): void {
 		(string) ( $valid['summary'] ?? '' ),
 		'',
 		'Open the entry in the admin: ' . admin_url( 'admin.php?page=ggaia-entries&entry=' . $id ),
+		ggaia_entry_newsletter_notify_line( $stored_payload ),
 	);
 
 	$sent = wp_mail(
@@ -1469,6 +1501,7 @@ function ggaia_entry_detail( array $entry ): void {
 				__( 'Paid at', 'ggaia' )       => (string) ( $entry['paid_at'] ?? '' ),
 				__( 'Stripe status', 'ggaia' ) => ggaia_entry_stripe_label( $entry ) . ( ! empty( $entry['payment_checked'] ) ? ' · checked ' . (string) $entry['payment_checked'] : '' ),
 				__( 'Consent', 'ggaia' )       => ggaia_entry_consent_label( $payload ),
+				__( 'Newsletter', 'ggaia' )    => ggaia_entry_newsletter_detail_label( $payload ),
 			);
 
 			foreach ( $fields as $label => $value ) {
