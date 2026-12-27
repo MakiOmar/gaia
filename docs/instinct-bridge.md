@@ -10,6 +10,16 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
+## Latest context (newsletter pre-tick, theme 1.9.35)
+
+**Newsletter pre-tick** — the step-5 newsletter box starts ticked on a fresh form, a restored draft, Open draft and Clear draft (`resetNewsletter()` in `assets/js/entry.js`). `resetConsent()` now only clears `#truth` and `#terms`, so edits keep the applicant's newsletter choice. The choice is not saved in the draft. Wording is now "You can unsubscribe at any time."; older entries keep their stored text.
+
+**Decision (Mohammad, 27 Dec 2026, option b):** both submit scripts send `consent_newsletter_selected_by`, stored as `payload.consent.newsletter.selected_by` (`default` | `applicant`). MailerLite still subscribes everyone whose box is ticked.
+
+**Cursor decisions (Mohammad may revise):** `GGAIA_NEWSLETTER_CONSENT_VERSION` → `2027-entry-v2`. A missing or unknown `selected_by` is stored as `default`. Open draft and Clear draft in the same session return the box to the default. The Entries Newsletter line now shows how the box was ticked and the stored text. `languages/ggaia.pot` left as is (not kept current since 1.9.17).
+
+---
+
 ## Latest context (submission limits admin page, theme 1.9.34)
 
 **Submission limits** — Entries → **Submission limits** (`inc/limits.php`): editable cycle limits (administrators only), live counters read from `ggaia_counters` (not the 300-entry `ggaia_limiter_ips` index), search + pagination, payment-intent column, per-address and clear-all (audited). Entries and Settings → Award cycle link here. Removed dead `delete_transient()` calls in `ggaia_clear_limits_for_ip()`; clear now also deletes `ggaia_pi_*`.

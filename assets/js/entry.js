@@ -58,7 +58,11 @@ function choices(){
 }
 function resetConsent(){
  $('#truth').checked=$('#terms').checked=false
- const nl=$('#newsletter');if(nl)nl.checked=false
+}
+// Only a fresh form or a restored draft returns to the default; edits keep the applicant's choice.
+function resetNewsletter(){
+ const nl=$('#newsletter');if(!nl)return
+ nl.checked=true;nl.dataset.selectedBy='default'
 }
 function show(n,scroll=true){
  step=n
@@ -163,6 +167,7 @@ form.onchange=e=>{
  data.projects[+x.dataset.report].report=x.checked
  resetConsent();fees();persist()
  }
+ if(x.id==='newsletter')x.dataset.selectedBy='applicant'
  readiness()
 }
 function download(text,ext){
@@ -178,7 +183,7 @@ $('#download').onclick=()=>{
 $('#restore').onclick=()=>$('#source').click()
 function restore(d){
  if(!valid(d))throw Error()
- const legacy=d.projects.some(p=>p.evidence);data=d;data.projects.forEach(p=>p.ref ||=draftId());active=d.index;files=[];logo=null;syncFiles();resetConsent();populate();show(Math.min(d.step,3),false)
+ const legacy=d.projects.some(p=>p.evidence);data=d;data.projects.forEach(p=>p.ref ||=draftId());active=d.index;files=[];logo=null;syncFiles();resetConsent();resetNewsletter();populate();show(Math.min(d.step,3),false)
  $('#notice').textContent=legacy?'Draft restored. Move previous links into the PDF before attaching it. Original links are preserved in the editable draft download.':'Draft restored on this device. Review your answers and reattach any files before continuing.'
 }
 $('#source').onchange=async e=>{
@@ -197,6 +202,7 @@ $('#source').onchange=async e=>{
  e.target.value=''
 }
 $('#clear').onclick=()=>{if(confirm('Clear all projects and contact details saved in this browser?')){localStorage.removeItem(key);restore(fresh());$('#notice').textContent='Draft cleared.'}}
+resetNewsletter()
 try{const d=localStorage.getItem(key);if(d)restore(JSON.parse(d))}catch{$('#notice').textContent='Could not restore saved data. Use Open draft to load a copy.'}
 const slug=new URLSearchParams(location.search).get('category'),found=cat(slug)
 if(found&&(!current().category||current().category===slug||confirm('Change the category for the current project?'))){current().route=found[2];current().category=slug;persist()}
