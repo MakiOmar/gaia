@@ -125,6 +125,10 @@ function ggaia_sanitize_cycle( $input ): array {
 		}
 	}
 
+	if ( array_key_exists( 'newsletter_enabled', $input ) ) {
+		$clean['newsletter_enabled'] = '1' === (string) $input['newsletter_enabled'] ? '1' : '';
+	}
+
 	return array_merge( $current, $clean );
 }
 
@@ -254,6 +258,23 @@ function ggaia_settings_page(): void {
 								<?php esc_html_e( 'Email a receipt when payment is confirmed', 'ggaia' ); ?>
 							</label>
 							<p class="description"><?php esc_html_e( 'On by default. Sends once when the entry actually becomes paid, whichever route performs the transition. A declined or abandoned payment sends nothing.', 'ggaia' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Newsletter', 'ggaia' ); ?></th>
+						<td>
+							<input type="hidden" name="ggaia_cycle[newsletter_enabled]" value="">
+							<label for="ggaia-newsletter-enabled">
+								<input
+									type="checkbox"
+									id="ggaia-newsletter-enabled"
+									name="ggaia_cycle[newsletter_enabled]"
+									value="1"
+									<?php checked( '1', (string) ( $cycle['newsletter_enabled'] ?? '' ) ); ?>
+								>
+								<?php esc_html_e( 'Offer newsletter signup on the entry form', 'ggaia' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Off by default. When on, applicants may opt in on the review step and the server adds them to MailerLite. Requires GGAIA_MAILERLITE_API_TOKEN and GGAIA_MAILERLITE_GROUP_ID in wp-config.php; without them the checkbox stays hidden.', 'ggaia' ); ?></p>
 						</td>
 					</tr>
 				</tbody>

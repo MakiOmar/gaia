@@ -142,7 +142,12 @@ keys in those same constants, replace `GGAIA_STRIPE_WEBHOOK_SECRET` with the liv
 endpoint’s `whsec_` signing secret (and `GGAIA_STRIPE_WEBHOOK_SECRET_PREVIOUS` if
 rotating), tick **Take payments for entries** in Settings → Award cycle, and point
 the live Stripe webhook at the same endpoint. The `ggaia_stripe_enable` filter can
-override the checkbox; missing keys still keep the paid path off. Leaving live keys in place with `GGAIA_STRIPE_LIVE` off logs a
+override the checkbox; missing keys still keep the paid path off. **Newsletter:** set
+`GGAIA_MAILERLITE_API_TOKEN` and `GGAIA_MAILERLITE_GROUP_ID` in `wp-config.php`
+(never in the database or the repo), then tick **Offer newsletter signup on the entry
+form** in Settings → Award cycle. Without both constants the checkbox stays hidden.
+The `ggaia_mailerlite_enable` filter can override the switch. MailerLite runs after
+the entry is stored and never blocks submission. Leaving live keys in place with `GGAIA_STRIPE_LIVE` off logs a
 security line (at most once an hour) and shows an admin notice. **Deploy:** ship the
 PHP theme together with `assets/js/entry-submit.js` and `assets/js/entry-payment.js`;
 a server that gets new PHP without those JS files refuses every submission. Enqueued

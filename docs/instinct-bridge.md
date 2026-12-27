@@ -10,15 +10,11 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
-## Latest context (applicant emails, theme 1.9.33)
+## Latest context (applicant emails + newsletter, theme 1.9.33)
 
-Two applicant-facing `wp_mail()` messages, each with a Settings → Award cycle switch, both on by default:
+**Applicant emails** — two `wp_mail()` messages, Settings → Award cycle switches, on by default: confirmation after insert; receipt only when `ggaia_entry_mark_paid()` transitions. Failures logged; entry never rolled back.
 
-- Confirmation after a successful insert (`ggaia_mail_applicant_confirmation()` from `inc/submissions.php`), independent of payment. Outstanding fee is stated when payments are on; no pay-later link (token is browser-only).
-- Receipt only when `ggaia_entry_mark_paid()` actually transitions (`ggaia_maybe_mail_applicant_receipt(false, …)` is a no-op). Never from the browser asserting payment.
-- Mail failure is logged and never rolls back the stored entry or changes the REST response.
-- On-screen submit line now says the applicant was emailed too.
-- Admin notification to `notify_email` is unchanged.
+**Newsletter** — optional step-5 checkbox when `GGAIA_MAILERLITE_*` and switch are on. Consent in `payload.consent.newsletter`; MailerLite upsert after insert (`inc/mailerlite.php`), never `resubscribe`.
 
 ---
 

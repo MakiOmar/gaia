@@ -384,3 +384,27 @@ function wp_mail( $to, $subject, $message, $headers = array(), $attachments = ar
 
 	return empty( $GLOBALS['ggaia_stub']['mail_fail'] );
 }
+
+function wp_remote_post( $url, $args = array() ) {
+	if ( isset( $GLOBALS['ggaia_stub']['http_post'] ) ) {
+		return call_user_func( $GLOBALS['ggaia_stub']['http_post'], $url, $args );
+	}
+
+	return new WP_Error( 'http_stub', 'wp_remote_post not stubbed' );
+}
+
+function wp_remote_retrieve_response_code( $response ) {
+	if ( is_wp_error( $response ) ) {
+		return 0;
+	}
+
+	return (int) ( $response['response']['code'] ?? 0 );
+}
+
+function wp_remote_retrieve_body( $response ) {
+	if ( is_wp_error( $response ) ) {
+		return '';
+	}
+
+	return (string) ( $response['body'] ?? '' );
+}

@@ -276,7 +276,7 @@ test(
 	static function () {
 		$php = (string) file_get_contents( GGAIA_DIR . '/inc/submissions.php' );
 		$pos_insert = strpos( $php, '$id = (int) $wpdb->insert_id;' );
-		$pos_notify = strpos( $php, 'ggaia_notify_entry( $id, $row, $valid );' );
+		$pos_notify = strpos( $php, 'ggaia_notify_entry( $id, $row, $valid, $clean_payload );' );
 		$pos_mail   = strpos( $php, 'ggaia_mail_applicant_confirmation( $id, $row, $valid );' );
 
 		assert_true( false !== $pos_insert );

@@ -56,7 +56,10 @@ function choices(){
  data.projects.forEach((p,i)=>select.add(new Option((i+1)+'. '+(p.project||'Untitled project'),i)))
  select.value=active;$('#remove').hidden=data.projects.length<2
 }
-function resetConsent(){ $('#truth').checked=$('#terms').checked=false }
+function resetConsent(){
+ $('#truth').checked=$('#terms').checked=false
+ const nl=$('#newsletter');if(nl)nl.checked=false
+}
 function show(n,scroll=true){
  step=n
  sections.forEach((s,i)=>s.hidden=i!==step)

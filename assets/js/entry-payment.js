@@ -80,7 +80,8 @@
       projects_detail: projects.map(projectPayload),
       pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase()),
       consent_truth: !!(document.getElementById('truth') && document.getElementById('truth').checked),
-      consent_terms: !!(document.getElementById('terms') && document.getElementById('terms').checked)
+      consent_terms: !!(document.getElementById('terms') && document.getElementById('terms').checked),
+      consent_newsletter: !!(document.getElementById('newsletter') && document.getElementById('newsletter').checked)
     };
   };
 
