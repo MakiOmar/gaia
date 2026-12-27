@@ -10,6 +10,18 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
+## Latest context (applicant emails, theme 1.9.33)
+
+Two applicant-facing `wp_mail()` messages, each with a Settings → Award cycle switch, both on by default:
+
+- Confirmation after a successful insert (`ggaia_mail_applicant_confirmation()` from `inc/submissions.php`), independent of payment. Outstanding fee is stated when payments are on; no pay-later link (token is browser-only).
+- Receipt only when `ggaia_entry_mark_paid()` actually transitions (`ggaia_maybe_mail_applicant_receipt(false, …)` is a no-op). Never from the browser asserting payment.
+- Mail failure is logged and never rolls back the stored entry or changes the REST response.
+- On-screen submit line now says the applicant was emailed too.
+- Admin notification to `notify_email` is unchanged.
+
+---
+
 ## Latest context (category name snapshot, theme 1.9.22)
 
 Instinct follow-up after staging3 on 1.9.21: keep `category` as the slug; snapshot the title at submit; show that name in the Entries table and the notification email; strip tags from titles when the form list is built. Live lookup was rejected so a later rename cannot rewrite an archive. Old rows with an empty snapshot still show the slug.

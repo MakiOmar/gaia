@@ -47,9 +47,11 @@ function ggaia_cycle( string $key = '' ) {
 			'linkedin_url'      => 'https://www.linkedin.com/company/ai-award/',
 			'entry_page'        => '/apply-now/',
 			'payments_enabled'  => '',
-		'entry_max_per_hour' => 20,
-		'entry_max_fails'    => 40,
-		'entry_bytes_mb'     => 120,
+			'applicant_confirm'  => '1',
+			'applicant_receipt'  => '1',
+			'entry_max_per_hour' => 20,
+			'entry_max_fails'    => 40,
+			'entry_bytes_mb'     => 120,
 		);
 
 		$stored = get_option( 'ggaia_cycle', array() );

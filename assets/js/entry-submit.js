@@ -130,7 +130,7 @@
       button.textContent = 'Entry received';
       if (ready) {
         ready.textContent = 'Entry received. Your reference is ' + (result.reference || '') +
-          '. We have emailed a copy of this reference to the award team.';
+          '. We have emailed this reference to you, and a copy to the award team.';
       }
       window.dispatchEvent(new CustomEvent('ggaia:entry-submitted', {detail: result}));
     } catch (e) {

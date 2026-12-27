@@ -119,8 +119,10 @@ function ggaia_sanitize_cycle( $input ): array {
 	}
 
 	// Hidden empty field posts '' when unticked, so the off state is stored.
-	if ( array_key_exists( 'payments_enabled', $input ) ) {
-		$clean['payments_enabled'] = '1' === (string) $input['payments_enabled'] ? '1' : '';
+	foreach ( array( 'payments_enabled', 'applicant_confirm', 'applicant_receipt' ) as $key ) {
+		if ( array_key_exists( $key, $input ) ) {
+			$clean[ $key ] = '1' === (string) $input[ $key ] ? '1' : '';
+		}
 	}
 
 	return array_merge( $current, $clean );
@@ -223,6 +225,35 @@ function ggaia_settings_page(): void {
 								<?php esc_html_e( 'Take payments for entries', 'ggaia' ); ?>
 							</label>
 							<p class="description"><?php esc_html_e( 'Off by default. When on, the entry form asks for the fee through Stripe and offers only the paid path. Payments still need the Stripe keys in wp-config.php; without them this stays off, so the form never shows a pay button it cannot honour.', 'ggaia' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Applicant emails', 'ggaia' ); ?></th>
+						<td>
+							<input type="hidden" name="ggaia_cycle[applicant_confirm]" value="">
+							<label for="ggaia-applicant-confirm">
+								<input
+									type="checkbox"
+									id="ggaia-applicant-confirm"
+									name="ggaia_cycle[applicant_confirm]"
+									value="1"
+									<?php checked( '1', (string) ( $cycle['applicant_confirm'] ?? '1' ) ); ?>
+								>
+								<?php esc_html_e( 'Email a confirmation when an entry is stored', 'ggaia' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'On by default. Sends the applicant their reference, organisation, projects, fee and what happens next. A mail failure is logged and never rolls back the stored entry.', 'ggaia' ); ?></p>
+							<input type="hidden" name="ggaia_cycle[applicant_receipt]" value="">
+							<label for="ggaia-applicant-receipt">
+								<input
+									type="checkbox"
+									id="ggaia-applicant-receipt"
+									name="ggaia_cycle[applicant_receipt]"
+									value="1"
+									<?php checked( '1', (string) ( $cycle['applicant_receipt'] ?? '1' ) ); ?>
+								>
+								<?php esc_html_e( 'Email a receipt when payment is confirmed', 'ggaia' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'On by default. Sends once when the entry actually becomes paid, whichever route performs the transition. A declined or abandoned payment sends nothing.', 'ggaia' ); ?></p>
 						</td>
 					</tr>
 				</tbody>

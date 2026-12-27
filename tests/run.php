@@ -74,11 +74,14 @@ function assert_contains( string $needle, string $haystack, string $what = '' ):
  * Reset the stubbed state between tests.
  */
 function stub_reset( array $options = array() ): void {
-	$GLOBALS['ggaia_stub']['options'] = $options;
-	$GLOBALS['ggaia_stub']['posts']   = array();
-	$GLOBALS['ggaia_stub']['meta']    = array();
-	$GLOBALS['ggaia_stub']['terms']   = array();
-	$GLOBALS['ggaia_request_cache']   = array();
+	$GLOBALS['ggaia_stub']['options']      = $options;
+	$GLOBALS['ggaia_stub']['posts']        = array();
+	$GLOBALS['ggaia_stub']['meta']         = array();
+	$GLOBALS['ggaia_stub']['terms']        = array();
+	$GLOBALS['ggaia_stub']['mail']         = array();
+	$GLOBALS['ggaia_stub']['mail_fail']    = false;
+	$GLOBALS['ggaia_stub']['security_log'] = array();
+	$GLOBALS['ggaia_request_cache']        = array();
 }
 
 foreach ( glob( __DIR__ . '/test-*.php' ) as $file ) {
