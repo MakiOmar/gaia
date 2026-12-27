@@ -226,7 +226,7 @@ test(
 		assert_contains( 'id="newsletter"', $html );
 		assert_false( false !== strpos( $html, 'name="consent_newsletter"' ) );
 		assert_true( (bool) preg_match( '/<input[^>]*id="newsletter"[^>]*>/', $html, $box ) );
-		assert_false( (bool) preg_match( '/\s(name|required)\b/', $box[0] ), 'newsletter box stays optional and out of the draft' );
+		assert_false( (bool) preg_match( '/\s(name|required)\b/', $box[0] ), 'newsletter box stays optional and outside the generic field save' );
 	}
 );
 
@@ -239,10 +239,33 @@ test(
 		assert_contains( "\$('#truth').checked=\$('#terms').checked=false", $reset[1] );
 		assert_false( false !== strpos( $reset[1], 'newsletter' ) );
 
-		assert_contains( "nl.checked=true;nl.dataset.selectedBy='default'", $js );
-		assert_contains( "if(x.id==='newsletter')x.dataset.selectedBy='applicant'", $js );
-		assert_contains( 'resetConsent();resetNewsletter();populate();', $js );
-		assert_contains( "resetNewsletter()\ntry{const d=localStorage.getItem(key)", $js );
+		assert_contains( "nl.checked=chosen?data.newsletter:true;nl.dataset.selectedBy=chosen?'applicant':'default'", $js );
+		assert_contains( 'resetConsent();syncNewsletter();populate();', $js );
+		assert_contains( "syncNewsletter()\ntry{const d=localStorage.getItem(key)", $js );
+
+		assert_true( (bool) preg_match( '/const fresh=.*$/m', $js, $fresh ) );
+		assert_contains( "version:'GGAIA2027-2'", $fresh[0] );
+		assert_false( false !== strpos( $fresh[0], 'newsletter' ), 'a fresh draft carries no newsletter choice' );
+	}
+);
+
+test(
+	'newsletter: the applicant choice is saved entry-wide and old drafts stay valid',
+	static function () {
+		$js = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry.js' );
+
+		assert_contains( "if(x.id==='newsletter'){\n data.newsletter=x.checked;x.dataset.selectedBy='applicant';persist()\n }", $js );
+		assert_contains( "const chosen=typeof data.newsletter==='boolean'", $js );
+
+		assert_true( (bool) preg_match( '/function valid\(d\)\{(.*?)\n\}/s', $js, $valid ) );
+		assert_contains( "d?.version==='GGAIA2027-2'", $valid[1] );
+		assert_contains( "(d.newsletter===undefined||typeof d.newsletter==='boolean')", $valid[1] );
+
+		assert_true( (bool) preg_match( '/function populate\(\)\{(.*?)\n\}/s', $js, $populate ) );
+		assert_false( false !== strpos( strtolower( $populate[1] ), 'newsletter' ), 'switching projects leaves the newsletter box alone' );
+
+		assert_true( (bool) preg_match( '/form\.oninput=.*?\n\}/s', $js, $input ) );
+		assert_false( false !== strpos( strtolower( $input[0] ), 'newsletter' ), 'field edits leave the newsletter box alone' );
 	}
 );
 
