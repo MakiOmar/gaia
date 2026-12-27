@@ -1368,7 +1368,7 @@ function ggaia_entries_screen(): void {
 				</p>
 			</div>
 		<?php endif; ?>
-		<?php ggaia_limits_panel(); ?>
+		<?php ggaia_limits_entries_pointer(); ?>
 		<table class="widefat striped">
 			<thead>
 				<tr>
@@ -1936,35 +1936,10 @@ function ggaia_note_limited_ip(): void {
 }
 
 /**
- * Every address that currently holds a counter, with what it holds.
- *
- * @return array<string, array{accepted: int, rejected: int, bytes: int}>
- */
-function ggaia_limited_ips(): array {
-	$index = get_option( 'ggaia_limiter_ips', array() );
-	$index = is_array( $index ) ? $index : array();
-	$out   = array();
-
-	foreach ( $index as $hash => $ip ) {
-		$row = array(
-			'accepted' => ggaia_counter_get( 'ggaia_entry_' . $hash ),
-			'rejected' => ggaia_counter_get( 'ggaia_entryfail_' . $hash ),
-			'bytes'    => ggaia_counter_get( 'ggaia_bytes_' . $hash ),
-		);
-
-		if ( $row['accepted'] || $row['rejected'] || $row['bytes'] ) {
-			$out[ (string) $ip ] = $row;
-		}
-	}
-
-	return $out;
-}
-
-/**
  * Clear every counter for one address.
  *
  * @param string $ip Address.
- * @return array{accepted: int, rejected: int, bytes: int}|null What was cleared, or null for a bad address.
+ * @return array{accepted: int, rejected: int, bytes: int, pi: int}|null What was cleared, or null for a bad address.
  */
 function ggaia_clear_limits_for_ip( string $ip ): ?array {
 	$ip = trim( $ip );
@@ -1979,14 +1954,13 @@ function ggaia_clear_limits_for_ip( string $ip ): ?array {
 		'accepted' => ggaia_counter_get( 'ggaia_entry_' . $hash ),
 		'rejected' => ggaia_counter_get( 'ggaia_entryfail_' . $hash ),
 		'bytes'    => ggaia_counter_get( 'ggaia_bytes_' . $hash ),
+		'pi'       => ggaia_counter_get( 'ggaia_pi_' . $hash ),
 	);
 
 	ggaia_counter_delete( 'ggaia_entry_' . $hash );
 	ggaia_counter_delete( 'ggaia_entryfail_' . $hash );
 	ggaia_counter_delete( 'ggaia_bytes_' . $hash );
-	delete_transient( 'ggaia_entry_' . $hash );
-	delete_transient( 'ggaia_entryfail_' . $hash );
-	delete_transient( 'ggaia_bytes_' . $hash );
+	ggaia_counter_delete( 'ggaia_pi_' . $hash );
 
 	$index = get_option( 'ggaia_limiter_ips', array() );
 	$index = is_array( $index ) ? $index : array();
@@ -1995,121 +1969,19 @@ function ggaia_clear_limits_for_ip( string $ip ): ?array {
 
 	update_option( 'ggaia_limiter_ips', $index, false );
 
-	ggaia_audit( 'limits_cleared', 'ip', 0, $ip, sprintf( 'accepted %1$d, rejected %2$d, bytes %3$d', $cleared['accepted'], $cleared['rejected'], $cleared['bytes'] ) );
-
-	return $cleared;
-}
-
-/**
- * The limits panel on the Entries screen.
- */
-function ggaia_limits_panel(): void {
-	$ips      = ggaia_limited_ips();
-	$accepted = ggaia_entry_limit( 'entry_max_per_hour', GGAIA_ENTRY_MAX_PER_HOUR );
-	$rejected = ggaia_entry_limit( 'entry_max_fails', GGAIA_ENTRY_MAX_FAILS );
-	$megs     = ggaia_entry_limit( 'entry_bytes_mb', GGAIA_ENTRY_BYTES_MB );
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice.
-	$cleared = isset( $_GET['ggaia_cleared'] ) ? sanitize_text_field( wp_unslash( $_GET['ggaia_cleared'] ) ) : '';
-	?>
-	<div class="card" style="max-width:100%;padding:0 12px 12px;margin:16px 0">
-		<h2><?php esc_html_e( 'Submission limits', 'ggaia' ); ?></h2>
-		<p class="description">
-			<?php
-			echo esc_html(
-				sprintf(
-					/* translators: 1: accepted, 2: rejected, 3: megabytes. */
-					__( 'Per network address, per hour: %1$d accepted entries, %2$d rejected attempts, %3$d MB of uploads. Change them in Settings → Award cycle.', 'ggaia' ),
-					$accepted,
-					$rejected,
-					$megs
-				)
-			);
-			?>
-		</p>
-		<?php if ( '' !== $cleared ) : ?>
-			<div class="notice notice-success inline"><p>
-				<?php
-				echo esc_html(
-					sprintf(
-						/* translators: %s: address. */
-						__( 'Limits cleared for %s.', 'ggaia' ),
-						$cleared
-					)
-				);
-				?>
-			</p></div>
-		<?php endif; ?>
-		<table class="widefat striped" style="max-width:760px">
-			<thead>
-				<tr>
-					<th><?php esc_html_e( 'Address', 'ggaia' ); ?></th>
-					<th><?php esc_html_e( 'Accepted', 'ggaia' ); ?></th>
-					<th><?php esc_html_e( 'Rejected', 'ggaia' ); ?></th>
-					<th><?php esc_html_e( 'Uploads', 'ggaia' ); ?></th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php if ( ! $ips ) : ?>
-					<tr><td colspan="5"><?php esc_html_e( 'No address is holding a counter right now.', 'ggaia' ); ?></td></tr>
-				<?php endif; ?>
-				<?php foreach ( $ips as $ip => $row ) : ?>
-					<tr>
-						<td><?php echo esc_html( $ip ); ?></td>
-						<td><?php echo esc_html( (string) $row['accepted'] ); ?></td>
-						<td><?php echo esc_html( (string) $row['rejected'] ); ?></td>
-						<td><?php echo esc_html( size_format( (float) $row['bytes'] ) ); ?></td>
-						<td>
-							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
-								<input type="hidden" name="action" value="ggaia_clear_limits">
-								<input type="hidden" name="ip" value="<?php echo esc_attr( (string) $ip ); ?>">
-								<?php wp_nonce_field( 'ggaia_clear_limits' ); ?>
-								<button type="submit" class="button-link"><?php esc_html_e( 'Clear limits', 'ggaia' ); ?></button>
-							</form>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:12px">
-			<input type="hidden" name="action" value="ggaia_clear_limits">
-			<?php wp_nonce_field( 'ggaia_clear_limits' ); ?>
-			<label><?php esc_html_e( 'Address', 'ggaia' ); ?>
-				<input type="text" name="ip" class="regular-text" placeholder="203.0.113.7" required>
-			</label>
-			<button type="submit" class="button"><?php esc_html_e( 'Clear limits for this address', 'ggaia' ); ?></button>
-		</form>
-	</div>
-	<?php
-}
-
-add_action( 'admin_post_ggaia_clear_limits', 'ggaia_handle_clear_limits' );
-
-/**
- * Clear one address's counters from the Entries screen.
- */
-function ggaia_handle_clear_limits(): void {
-	if ( ! is_user_logged_in() || ! current_user_can( GGAIA_ENTRY_CAP ) ) {
-		wp_die( esc_html__( 'You are not allowed to do that.', 'ggaia' ), 403 );
-	}
-
-	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== strtoupper( (string) wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) {
-		wp_die( esc_html__( 'Invalid request method.', 'ggaia' ), 405 );
-	}
-
-	check_admin_referer( 'ggaia_clear_limits' );
-
-	$ip      = isset( $_POST['ip'] ) ? sanitize_text_field( wp_unslash( $_POST['ip'] ) ) : '';
-	$cleared = ggaia_clear_limits_for_ip( $ip );
-
-	wp_safe_redirect(
-		add_query_arg(
-			array(
-				'page'          => 'ggaia-entries',
-				'ggaia_cleared' => rawurlencode( $cleared ? $ip : '' ),
-			),
-			admin_url( 'admin.php' )
+	ggaia_audit(
+		'limits_cleared',
+		'ip',
+		0,
+		$ip,
+		sprintf(
+			'accepted %1$d, rejected %2$d, bytes %3$d, pi %4$d',
+			$cleared['accepted'],
+			$cleared['rejected'],
+			$cleared['bytes'],
+			$cleared['pi']
 		)
 	);
-	exit;
+
+	return $cleared;
 }
