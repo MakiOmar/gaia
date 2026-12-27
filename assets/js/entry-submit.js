@@ -102,7 +102,8 @@
       projects_detail: projects.map(projectPayload),
       pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase()),
       consent_truth: !!consentTruth.checked,
-      consent_terms: !!consentTerms.checked
+      consent_terms: !!consentTerms.checked,
+      consent_newsletter: !!(document.getElementById('newsletter') && document.getElementById('newsletter').checked)
     };
 
     const body = new FormData();

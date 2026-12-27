@@ -32,6 +32,7 @@ require_once GGAIA_DIR . '/inc/admin.php';
 require_once GGAIA_DIR . '/inc/security.php';
 require_once GGAIA_DIR . '/inc/shortcodes.php';
 require_once GGAIA_DIR . '/inc/entry.php';
+require_once GGAIA_DIR . '/inc/mailerlite.php';
 require_once GGAIA_DIR . '/inc/submissions.php';
 require_once GGAIA_DIR . '/inc/audit.php';
 require_once GGAIA_DIR . '/inc/migrate-strings.php';
