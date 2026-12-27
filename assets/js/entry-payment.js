@@ -81,7 +81,8 @@
       pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase()),
       consent_truth: !!(document.getElementById('truth') && document.getElementById('truth').checked),
       consent_terms: !!(document.getElementById('terms') && document.getElementById('terms').checked),
-      consent_newsletter: !!(document.getElementById('newsletter') && document.getElementById('newsletter').checked)
+      consent_newsletter: !!(document.getElementById('newsletter') && document.getElementById('newsletter').checked),
+      consent_newsletter_selected_by: document.getElementById('newsletter') && document.getElementById('newsletter').dataset.selectedBy === 'applicant' ? 'applicant' : 'default'
     };
   };
 

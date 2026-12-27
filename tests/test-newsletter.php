@@ -89,9 +89,56 @@ test(
 		assert_true( ! empty( $fragment['opted_in'] ) );
 		assert_true( is_string( $fragment['at'] ) && '' !== $fragment['at'] );
 		assert_contains( 'newsletter', strtolower( $fragment['text'] ) );
+		assert_same( 'Send me the award newsletter and announcements. You can unsubscribe at any time.', $fragment['text'] );
 		assert_same( GGAIA_NEWSLETTER_CONSENT_VERSION, $fragment['version'] );
+		assert_same( '2027-entry-v2', $fragment['version'] );
+		assert_same( 'default', $fragment['selected_by'] );
+
+		$chosen = ggaia_entry_newsletter_consent_fragment(
+			array(
+				'consent_newsletter'             => true,
+				'consent_newsletter_selected_by' => 'applicant',
+			)
+		);
+		assert_same( 'applicant', $chosen['selected_by'] );
+
+		$unknown = ggaia_entry_newsletter_consent_fragment(
+			array(
+				'consent_newsletter'             => true,
+				'consent_newsletter_selected_by' => array( 'applicant' ),
+			)
+		);
+		assert_same( 'default', $unknown['selected_by'] );
 
 		stub_newsletter_keys( false );
+	}
+);
+
+test(
+	'newsletter: Entries line shows how the box was ticked and the stored text',
+	static function () {
+		stub_reset();
+
+		$block = array(
+			'opted_in'    => true,
+			'at'          => '2026-12-27T10:00:00+00:00',
+			'text'        => 'Stored consent wording.',
+			'selected_by' => 'default',
+		);
+
+		$label = ggaia_entry_newsletter_detail_label( array( 'consent' => array( 'newsletter' => $block ) ) );
+		assert_contains( 'Left ticked by default', $label );
+		assert_contains( 'Stored consent wording.', $label );
+
+		$block['selected_by'] = 'applicant';
+		assert_contains( 'Ticked by the applicant', ggaia_entry_newsletter_detail_label( array( 'consent' => array( 'newsletter' => $block ) ) ) );
+
+		unset( $block['selected_by'] );
+		$legacy = ggaia_entry_newsletter_detail_label( array( 'consent' => array( 'newsletter' => $block ) ) );
+		assert_false( false !== strpos( $legacy, 'ticked' ) || false !== strpos( $legacy, 'Ticked' ) );
+		assert_contains( 'Stored consent wording.', $legacy );
+
+		assert_same( 'No marketing consent recorded', ggaia_entry_newsletter_detail_label( array() ) );
 	}
 );
 
@@ -178,6 +225,24 @@ test(
 		assert_contains( 'ggaia_entry_newsletter_available()', $html );
 		assert_contains( 'id="newsletter"', $html );
 		assert_false( false !== strpos( $html, 'name="consent_newsletter"' ) );
+		assert_true( (bool) preg_match( '/<input[^>]*id="newsletter"[^>]*>/', $html, $box ) );
+		assert_false( (bool) preg_match( '/\s(name|required)\b/', $box[0] ), 'newsletter box stays optional and out of the draft' );
+	}
+);
+
+test(
+	'newsletter: entry.js defaults the box on and keeps it out of resetConsent',
+	static function () {
+		$js = (string) file_get_contents( GGAIA_DIR . '/assets/js/entry.js' );
+
+		assert_true( (bool) preg_match( '/function resetConsent\(\)\{(.*?)\n\}/s', $js, $reset ) );
+		assert_contains( "\$('#truth').checked=\$('#terms').checked=false", $reset[1] );
+		assert_false( false !== strpos( $reset[1], 'newsletter' ) );
+
+		assert_contains( "nl.checked=true;nl.dataset.selectedBy='default'", $js );
+		assert_contains( "if(x.id==='newsletter')x.dataset.selectedBy='applicant'", $js );
+		assert_contains( 'resetConsent();resetNewsletter();populate();', $js );
+		assert_contains( "resetNewsletter()\ntry{const d=localStorage.getItem(key)", $js );
 	}
 );
 
@@ -189,5 +254,7 @@ test(
 
 		assert_contains( 'consent_newsletter', $submit );
 		assert_contains( 'consent_newsletter', $payment );
+		assert_contains( 'consent_newsletter_selected_by', $submit );
+		assert_contains( 'consent_newsletter_selected_by', $payment );
 	}
 );

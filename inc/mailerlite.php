@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const GGAIA_NEWSLETTER_CONSENT_VERSION = '2027-entry-v1';
+const GGAIA_NEWSLETTER_CONSENT_VERSION = '2027-entry-v2';
 const GGAIA_MAILERLITE_API_URL         = 'https://connect.mailerlite.com/api/subscribers';
 const GGAIA_MAILERLITE_TIMEOUT         = 8;
 
@@ -58,7 +58,7 @@ function ggaia_entry_newsletter_available(): bool {
 function ggaia_entry_newsletter_consent_text(): string {
 	return (string) apply_filters(
 		'ggaia_entry_newsletter_consent_text',
-		__( 'Send me the award newsletter and announcements. I can unsubscribe at any time.', 'ggaia' )
+		__( 'Send me the award newsletter and announcements. You can unsubscribe at any time.', 'ggaia' )
 	);
 }
 
@@ -79,7 +79,8 @@ function ggaia_entry_newsletter_opted_in( array $payload ): bool {
 /**
  * Newsletter consent evidence to merge into the stored consent block.
  *
- * Empty when the box was not ticked or the feature is off.
+ * Empty when the box was not ticked or the feature is off. selected_by is
+ * 'applicant' only when the payload says so; anything else is 'default'.
  *
  * @param array $payload Decoded submission payload.
  * @return array<string,mixed>
@@ -90,10 +91,11 @@ function ggaia_entry_newsletter_consent_fragment( array $payload ): array {
 	}
 
 	return array(
-		'opted_in' => true,
-		'at'       => gmdate( 'c' ),
-		'text'     => ggaia_entry_newsletter_consent_text(),
-		'version'  => GGAIA_NEWSLETTER_CONSENT_VERSION,
+		'opted_in'    => true,
+		'at'          => gmdate( 'c' ),
+		'text'        => ggaia_entry_newsletter_consent_text(),
+		'version'     => GGAIA_NEWSLETTER_CONSENT_VERSION,
+		'selected_by' => 'applicant' === ( $payload['consent_newsletter_selected_by'] ?? '' ) ? 'applicant' : 'default',
 	);
 }
 
@@ -269,6 +271,22 @@ function ggaia_entry_newsletter_detail_label( array $payload ): string {
 
 	if ( ! empty( $ml['subscriber_id'] ) ) {
 		$line .= ' · ID ' . $ml['subscriber_id'];
+	}
+
+	$selected_by = array(
+		'default'   => __( 'Left ticked by default', 'ggaia' ),
+		'applicant' => __( 'Ticked by the applicant', 'ggaia' ),
+	);
+	$source      = (string) ( $newsletter['selected_by'] ?? '' );
+
+	if ( isset( $selected_by[ $source ] ) ) {
+		$line .= ' · ' . $selected_by[ $source ];
+	}
+
+	$text = (string) ( $newsletter['text'] ?? '' );
+
+	if ( '' !== $text ) {
+		$line .= ' · ' . $text;
 	}
 
 	return $line;

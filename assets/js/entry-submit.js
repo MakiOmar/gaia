@@ -103,7 +103,8 @@
       pdf_refs: projects.map((p) => String(p.ref || '').toUpperCase()),
       consent_truth: !!consentTruth.checked,
       consent_terms: !!consentTerms.checked,
-      consent_newsletter: !!(document.getElementById('newsletter') && document.getElementById('newsletter').checked)
+      consent_newsletter: !!(document.getElementById('newsletter') && document.getElementById('newsletter').checked),
+      consent_newsletter_selected_by: document.getElementById('newsletter') && document.getElementById('newsletter').dataset.selectedBy === 'applicant' ? 'applicant' : 'default'
     };
 
     const body = new FormData();
