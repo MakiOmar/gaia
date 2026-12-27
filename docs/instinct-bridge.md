@@ -10,9 +10,11 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
-## Latest context (newsletter opt-in, theme 1.9.33)
+## Latest context (applicant emails + newsletter, theme 1.9.33)
 
-Entry form step 5: optional newsletter checkbox when `GGAIA_MAILERLITE_*` constants and Settings → Award cycle switch are on. Opt-in consent stored in `payload.consent.newsletter`; MailerLite upsert after DB insert (`inc/mailerlite.php`), never `resubscribe`. Team sees outcome in Entries detail and notification email.
+**Applicant emails** — two `wp_mail()` messages, Settings → Award cycle switches, on by default: confirmation after insert; receipt only when `ggaia_entry_mark_paid()` transitions. Failures logged; entry never rolled back.
+
+**Newsletter** — optional step-5 checkbox when `GGAIA_MAILERLITE_*` and switch are on. Consent in `payload.consent.newsletter`; MailerLite upsert after insert (`inc/mailerlite.php`), never `resubscribe`.
 
 ---
 

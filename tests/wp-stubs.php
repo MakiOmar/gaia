@@ -54,11 +54,14 @@ class WP_Error {
 }
 
 $GLOBALS['ggaia_stub'] = array(
-	'options' => array(),
-	'posts'   => array(),
-	'meta'    => array(),
-	'terms'   => array(),
-	'filters' => array(),
+	'options'       => array(),
+	'posts'         => array(),
+	'meta'          => array(),
+	'terms'         => array(),
+	'filters'       => array(),
+	'mail'          => array(),
+	'mail_fail'     => false,
+	'security_log'  => array(),
 );
 
 function is_wp_error( $thing ) {
@@ -365,6 +368,21 @@ function wp_json_encode( $data ) {
 
 function trailingslashit( $path ) {
 	return rtrim( (string) $path, '/\\' ) . '/';
+}
+
+function date_i18n( $format, $timestamp = false ) {
+	return gmdate( $format, false === $timestamp ? time() : (int) $timestamp );
+}
+
+function wp_mail( $to, $subject, $message, $headers = array(), $attachments = array() ) {
+	$GLOBALS['ggaia_stub']['mail'][] = array(
+		'to'      => $to,
+		'subject' => $subject,
+		'message' => $message,
+		'headers' => $headers,
+	);
+
+	return empty( $GLOBALS['ggaia_stub']['mail_fail'] );
 }
 
 function wp_remote_post( $url, $args = array() ) {

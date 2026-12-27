@@ -1116,6 +1116,7 @@ function ggaia_receive_entry_inner( WP_REST_Request $request ) {
 	}
 
 	ggaia_notify_entry( $id, $row, $valid, $clean_payload );
+	ggaia_mail_applicant_confirmation( $id, $row, $valid );
 
 	return new WP_REST_Response(
 		array(

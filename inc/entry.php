@@ -617,7 +617,348 @@ function ggaia_entry_mark_paid( int $id, string $intent_id, string $route ): boo
 		ggaia_audit( 'entry_marked_paid', 'entry', $id, '', 'paid via ' . $route . ' (' . $intent_id . ')' );
 	}
 
+	ggaia_mail_applicant_receipt( $id );
+
 	return true;
+}
+
+/**
+ * Public reference printed on the form, in mail, and in the admin.
+ *
+ * @param int $id Entry id.
+ * @return string
+ */
+function ggaia_entry_reference( int $id ): string {
+	return sprintf( 'GGAIA-%04d', $id );
+}
+
+/**
+ * A cycle date as the site prints it, or empty when the setting is empty.
+ *
+ * @param string $key Cycle date key.
+ * @return string
+ */
+function ggaia_cycle_date_label( string $key ): string {
+	$raw = (string) ggaia_cycle( $key );
+
+	if ( '' === $raw ) {
+		return '';
+	}
+
+	$stamp = strtotime( $raw . ' 12:00:00 UTC' );
+
+	if ( false === $stamp ) {
+		$stamp = strtotime( $raw );
+	}
+
+	return false === $stamp ? $raw : date_i18n( 'j F Y', $stamp );
+}
+
+/**
+ * Whether an applicant email of this kind is switched on.
+ *
+ * @param string $kind confirm|receipt.
+ * @return bool
+ */
+function ggaia_applicant_mail_enabled( string $kind ): bool {
+	$key = 'receipt' === $kind ? 'applicant_receipt' : 'applicant_confirm';
+
+	return '1' === (string) ggaia_cycle( $key );
+}
+
+/**
+ * Send mail to the applicant. A failure is logged and never thrown.
+ *
+ * @param int    $id      Entry id.
+ * @param string $email   Applicant address.
+ * @param string $subject Subject.
+ * @param string $body    Plain-text body.
+ */
+function ggaia_mail_applicant( int $id, string $email, string $subject, string $body ): void {
+	$email = sanitize_email( $email );
+
+	if ( ! is_email( $email ) ) {
+		if ( function_exists( 'ggaia_log_security' ) ) {
+			ggaia_log_security( 'applicant mail skipped: no address', array( 'entry' => $id ) );
+		}
+
+		return;
+	}
+
+	$reply   = sanitize_email( (string) ggaia_cycle( 'contact_email' ) );
+	$headers = array();
+
+	if ( is_email( $reply ) ) {
+		$headers[] = 'Reply-To: ' . $reply;
+	}
+
+	$sent = wp_mail( $email, $subject, $body, $headers );
+
+	if ( ! $sent && function_exists( 'ggaia_log_security' ) ) {
+		ggaia_log_security( 'applicant mail failed', array( 'entry' => $id ) );
+	}
+}
+
+/**
+ * Confirmation body for a stored entry.
+ *
+ * @param int   $id    Entry id.
+ * @param array $row   Stored row.
+ * @param array $valid Validated fields.
+ * @return string
+ */
+function ggaia_applicant_confirmation_body( int $id, array $row, array $valid ): string {
+	$ref     = ggaia_entry_reference( $id );
+	$contact = trim( (string) ( $row['contact'] ?? '' ) );
+	$org     = (string) ( $row['organization'] ?? '' );
+	$total   = (int) ( $row['total'] ?? 0 );
+	$year    = (string) ggaia_cycle( 'cycle_year' );
+	$period  = ! empty( $row['early'] ) ? __( 'early period', 'ggaia' ) : __( 'standard period', 'ggaia' );
+	$early   = ggaia_cycle_date_label( 'early_deadline' );
+	$close   = ggaia_cycle_date_label( 'final_deadline' );
+	$winners = ggaia_cycle_date_label( 'winners_announced' );
+	$help    = sanitize_email( (string) ggaia_cycle( 'contact_email' ) );
+
+	$project_lines = array();
+
+	foreach ( (array) ( $valid['projects'] ?? array() ) as $i => $project ) {
+		$project_lines[] = sprintf(
+			/* translators: 1: project number, 2: project name, 3: route, 4: category. */
+			__( 'Project %1$d: %2$s (%3$s · %4$s)', 'ggaia' ),
+			$i + 1,
+			(string) ( $project['project'] ?? '' ),
+			(string) ( $project['route'] ?? '' ),
+			ggaia_entry_category_label(
+				(string) ( $project['category'] ?? '' ),
+				(string) ( $project['category_name'] ?? '' )
+			)
+		);
+	}
+
+	if ( ! $project_lines ) {
+		$project_lines[] = sprintf(
+			/* translators: %s: project name. */
+			__( 'Project: %s', 'ggaia' ),
+			(string) ( $valid['project'] ?? '' )
+		);
+	}
+
+	$lines = array();
+
+	if ( '' !== $contact ) {
+		$lines[] = sprintf(
+			/* translators: %s: contact name. */
+			__( 'Hello %s,', 'ggaia' ),
+			$contact
+		);
+		$lines[] = '';
+	}
+
+	$lines[] = sprintf(
+		/* translators: 1: organisation, 2: cycle year, 3: entry reference. */
+		__( 'We have received the application from %1$s for the %2$s cycle. Your reference is %3$s. Keep this reference.', 'ggaia' ),
+		$org,
+		$year,
+		$ref
+	);
+	$lines[] = '';
+	$lines[] = __( 'Projects', 'ggaia' );
+	$lines   = array_merge( $lines, $project_lines );
+	$lines[] = '';
+	$lines[] = sprintf(
+		/* translators: 1: amount in whole dollars, 2: early or standard period. */
+		__( 'Fee: USD %1$d (%2$s)', 'ggaia' ),
+		$total,
+		$period
+	);
+
+	if ( '' !== $early ) {
+		$lines[] = sprintf(
+			/* translators: %s: early deadline date. */
+			__( 'The early period ends on %s.', 'ggaia' ),
+			$early
+		);
+	}
+
+	if ( '' !== $close ) {
+		$lines[] = sprintf(
+			/* translators: %s: final deadline date. */
+			__( 'Entries close on %s.', 'ggaia' ),
+			$close
+		);
+	}
+
+	if ( '' !== $winners ) {
+		$lines[] = sprintf(
+			/* translators: %s: winners announced date. */
+			__( 'Winners are announced on %s.', 'ggaia' ),
+			$winners
+		);
+	}
+
+	$lines[] = '';
+	$lines[] = __( 'The award team will review your entry.', 'ggaia' );
+
+	if ( is_email( $help ) ) {
+		$lines[] = sprintf(
+			/* translators: %s: contact email. */
+			__( 'Write to %s if you have a question.', 'ggaia' ),
+			$help
+		);
+	}
+
+	if ( ggaia_entry_payment_available() && 'paid' !== (string) ( $row['status'] ?? '' ) ) {
+		$lines[] = '';
+		$lines[] = sprintf(
+			/* translators: %d: amount in whole dollars. */
+			__( 'The fee of USD %d is still outstanding. The award team will follow up about payment.', 'ggaia' ),
+			$total
+		);
+	}
+
+	return implode( "\n", $lines );
+}
+
+/**
+ * Receipt body after an entry becomes paid.
+ *
+ * @param int   $id  Entry id.
+ * @param array $row Stored row.
+ * @return string
+ */
+function ggaia_applicant_receipt_body( int $id, array $row ): string {
+	$ref     = ggaia_entry_reference( $id );
+	$contact = trim( (string) ( $row['contact'] ?? '' ) );
+	$org     = (string) ( $row['organization'] ?? '' );
+	$total   = (int) ( $row['total'] ?? 0 );
+	$paid    = (string) ( $row['paid_at'] ?? '' );
+	$help    = sanitize_email( (string) ggaia_cycle( 'contact_email' ) );
+	$when    = '';
+
+	if ( '' !== $paid ) {
+		$stamp = strtotime( $paid );
+		$when  = false === $stamp ? $paid : date_i18n( 'j F Y', $stamp );
+	}
+
+	$lines = array();
+
+	if ( '' !== $contact ) {
+		$lines[] = sprintf(
+			/* translators: %s: contact name. */
+			__( 'Hello %s,', 'ggaia' ),
+			$contact
+		);
+		$lines[] = '';
+	}
+
+	$lines[] = sprintf(
+		/* translators: 1: amount in whole dollars, 2: organisation, 3: entry reference. */
+		__( 'We have received the payment of USD %1$d for the application from %2$s. Your reference is %3$s. This entry is now complete.', 'ggaia' ),
+		$total,
+		$org,
+		$ref
+	);
+
+	if ( '' !== $when ) {
+		$lines[] = '';
+		$lines[] = sprintf(
+			/* translators: %s: paid date. */
+			__( 'Paid on %s.', 'ggaia' ),
+			$when
+		);
+	}
+
+	if ( is_email( $help ) ) {
+		$lines[] = '';
+		$lines[] = sprintf(
+			/* translators: %s: contact email. */
+			__( 'Write to %s if you have a question.', 'ggaia' ),
+			$help
+		);
+	}
+
+	return implode( "\n", $lines );
+}
+
+/**
+ * Email the applicant after the entry is stored. Never blocks the insert.
+ *
+ * @param int   $id    Entry id.
+ * @param array $row   Stored row.
+ * @param array $valid Validated fields.
+ */
+function ggaia_mail_applicant_confirmation( int $id, array $row, array $valid ): void {
+	if ( ! ggaia_applicant_mail_enabled( 'confirm' ) ) {
+		return;
+	}
+
+	$subject = sprintf(
+		/* translators: %s: entry reference. */
+		__( 'Your entry %s has been received', 'ggaia' ),
+		ggaia_entry_reference( $id )
+	);
+
+	ggaia_mail_applicant(
+		$id,
+		(string) ( $row['email'] ?? '' ),
+		$subject,
+		ggaia_applicant_confirmation_body( $id, $row, $valid )
+	);
+}
+
+/**
+ * Email a receipt only when this call is the paid transition.
+ *
+ * Callers that did not flip the row must pass false so a webhook retry, a
+ * state refresh, or Check Stripe cannot send a second copy.
+ *
+ * @param bool  $transitioned Whether this call marked the entry paid.
+ * @param int   $id           Entry id.
+ * @param array $row          Stored row when already loaded.
+ */
+function ggaia_maybe_mail_applicant_receipt( bool $transitioned, int $id, array $row = array() ): void {
+	if ( ! $transitioned || ! ggaia_applicant_mail_enabled( 'receipt' ) ) {
+		return;
+	}
+
+	if ( ! $row ) {
+		global $wpdb;
+
+		$table = ggaia_entries_table();
+		$found = $wpdb->get_row( $wpdb->prepare( "SELECT email, organization, contact, total, paid_at FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+
+		if ( ! is_array( $found ) ) {
+			if ( function_exists( 'ggaia_log_security' ) ) {
+				ggaia_log_security( 'applicant receipt skipped: missing row', array( 'entry' => $id ) );
+			}
+
+			return;
+		}
+
+		$row = $found;
+	}
+
+	$subject = sprintf(
+		/* translators: %s: entry reference. */
+		__( 'Payment received for entry %s', 'ggaia' ),
+		ggaia_entry_reference( $id )
+	);
+
+	ggaia_mail_applicant(
+		$id,
+		(string) ( $row['email'] ?? '' ),
+		$subject,
+		ggaia_applicant_receipt_body( $id, $row )
+	);
+}
+
+/**
+ * Load the row and send the receipt after a successful paid transition.
+ *
+ * @param int $id Entry id.
+ */
+function ggaia_mail_applicant_receipt( int $id ): void {
+	ggaia_maybe_mail_applicant_receipt( true, $id );
 }
 
 /**
