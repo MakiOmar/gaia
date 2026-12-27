@@ -10,6 +10,14 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
+## Latest context (newsletter choice persistence, theme 1.9.36)
+
+**Newsletter persistence** — toggling the step-5 newsletter box saves `data.newsletter` (top-level boolean) in the draft and persists it at once. `syncNewsletter()` in `assets/js/entry.js` restores that choice with `selectedBy` `applicant` on reload and Open draft. A draft without the key, including `fresh()` and Clear draft, opens ticked with `selectedBy` `default`. Draft version stays `GGAIA2027-2`; `resetConsent()` still only clears `#truth` and `#terms`.
+
+**Cursor decisions (Mohammad may revise):** one top-level key carries both the tick and `selected_by`. `valid()` rejects a non-boolean `newsletter`.
+
+---
+
 ## Latest context (newsletter pre-tick, theme 1.9.35)
 
 **Newsletter pre-tick** — the step-5 newsletter box starts ticked on a fresh form, a restored draft, Open draft and Clear draft (`resetNewsletter()` in `assets/js/entry.js`). `resetConsent()` now only clears `#truth` and `#terms`, so edits keep the applicant's newsletter choice. The choice is not saved in the draft. Wording is now "You can unsubscribe at any time."; older entries keep their stored text.

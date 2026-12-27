@@ -19,7 +19,7 @@ const syncFiles=()=>{window.ggaiaEntryFiles=files.slice()}
 const current=()=>data.projects[active],shared=x=>sections[0].contains(x)||sections[1].contains(x),store=x=>shared(x)?data.common:current()
 syncFiles()
 function valid(d){
- return d?.version==='GGAIA2027-2'&&/^APP-[A-F0-9]{8}$/.test(d.id)&&Array.isArray(d.projects)&&d.projects.length>0&&[d.common,...d.projects].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>k==='ref'?/^[A-F0-9]{8}$/.test(v):(names.includes(k)||k==='evidence')?typeof v==='string':k==='report'&&typeof v==='boolean'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.projects.length&&Number.isInteger(d.step)&&d.step>=0&&d.step<5&&['early','standard'].includes(d.period)
+ return d?.version==='GGAIA2027-2'&&/^APP-[A-F0-9]{8}$/.test(d.id)&&Array.isArray(d.projects)&&d.projects.length>0&&[d.common,...d.projects].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>k==='ref'?/^[A-F0-9]{8}$/.test(v):(names.includes(k)||k==='evidence')?typeof v==='string':k==='report'&&typeof v==='boolean'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.projects.length&&Number.isInteger(d.step)&&d.step>=0&&d.step<5&&['early','standard'].includes(d.period)&&(d.newsletter===undefined||typeof d.newsletter==='boolean')
 }
 function persist(){
  data.index=active;data.step=step
@@ -59,10 +59,11 @@ function choices(){
 function resetConsent(){
  $('#truth').checked=$('#terms').checked=false
 }
-// Only a fresh form or a restored draft returns to the default; edits keep the applicant's choice.
-function resetNewsletter(){
+// data.newsletter exists only once the applicant has toggled the box, so it also records selectedBy.
+function syncNewsletter(){
  const nl=$('#newsletter');if(!nl)return
- nl.checked=true;nl.dataset.selectedBy='default'
+ const chosen=typeof data.newsletter==='boolean'
+ nl.checked=chosen?data.newsletter:true;nl.dataset.selectedBy=chosen?'applicant':'default'
 }
 function show(n,scroll=true){
  step=n
@@ -167,7 +168,9 @@ form.onchange=e=>{
  data.projects[+x.dataset.report].report=x.checked
  resetConsent();fees();persist()
  }
- if(x.id==='newsletter')x.dataset.selectedBy='applicant'
+ if(x.id==='newsletter'){
+ data.newsletter=x.checked;x.dataset.selectedBy='applicant';persist()
+ }
  readiness()
 }
 function download(text,ext){
@@ -183,7 +186,7 @@ $('#download').onclick=()=>{
 $('#restore').onclick=()=>$('#source').click()
 function restore(d){
  if(!valid(d))throw Error()
- const legacy=d.projects.some(p=>p.evidence);data=d;data.projects.forEach(p=>p.ref ||=draftId());active=d.index;files=[];logo=null;syncFiles();resetConsent();resetNewsletter();populate();show(Math.min(d.step,3),false)
+ const legacy=d.projects.some(p=>p.evidence);data=d;data.projects.forEach(p=>p.ref ||=draftId());active=d.index;files=[];logo=null;syncFiles();resetConsent();syncNewsletter();populate();show(Math.min(d.step,3),false)
  $('#notice').textContent=legacy?'Draft restored. Move previous links into the PDF before attaching it. Original links are preserved in the editable draft download.':'Draft restored on this device. Review your answers and reattach any files before continuing.'
 }
 $('#source').onchange=async e=>{
@@ -202,7 +205,7 @@ $('#source').onchange=async e=>{
  e.target.value=''
 }
 $('#clear').onclick=()=>{if(confirm('Clear all projects and contact details saved in this browser?')){localStorage.removeItem(key);restore(fresh());$('#notice').textContent='Draft cleared.'}}
-resetNewsletter()
+syncNewsletter()
 try{const d=localStorage.getItem(key);if(d)restore(JSON.parse(d))}catch{$('#notice').textContent='Could not restore saved data. Use Open draft to load a copy.'}
 const slug=new URLSearchParams(location.search).get('category'),found=cat(slug)
 if(found&&(!current().category||current().category===slug||confirm('Change the category for the current project?'))){current().route=found[2];current().category=slug;persist()}
