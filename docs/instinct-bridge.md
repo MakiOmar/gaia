@@ -10,6 +10,14 @@ Shared memory between Instinct AI reviews and Cursor agent follow-ups.
 
 ---
 
+## Latest context (submission limits admin page, theme 1.9.34)
+
+**Submission limits** — Entries → **Submission limits** (`inc/limits.php`): editable cycle limits (administrators only), live counters read from `ggaia_counters` (not the 300-entry `ggaia_limiter_ips` index), search + pagination, payment-intent column, per-address and clear-all (audited). Entries and Settings → Award cycle link here. Removed dead `delete_transient()` calls in `ggaia_clear_limits_for_ip()`; clear now also deletes `ggaia_pi_*`.
+
+**Cursor decisions (Mohammad may revise):** limit *editing* stays `manage_options`; view/clear stays `ggaia_view_entries`. Expired DB rows are not purged (still deferred #13); optional “Include expired counters” filter only. PI counter shown and cleared with other keys.
+
+---
+
 ## Latest context (applicant emails + newsletter, theme 1.9.33)
 
 **Applicant emails** — two `wp_mail()` messages, Settings → Award cycle switches, on by default: confirmation after insert; receipt only when `ggaia_entry_mark_paid()` transitions. Failures logged; entry never rolled back.

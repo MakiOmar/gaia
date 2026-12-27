@@ -162,9 +162,6 @@ function ggaia_settings_page(): void {
 		'notify_email'       => array( __( 'Entry notifications', 'ggaia' ), 'email', __( 'Where a new entry is announced. Defaults to the address the contact page publishes.', 'ggaia' ) ),
 		'linkedin_url'       => array( __( 'LinkedIn URL', 'ggaia' ), 'url', '' ),
 		'entry_page'         => array( __( 'Entry page path', 'ggaia' ), 'text', __( 'For example /apply-now/.', 'ggaia' ) ),
-		'entry_max_per_hour' => array( __( 'Accepted submissions per IP per hour', 'ggaia' ), 'number', __( 'Default 20 (same as the theme constant). How many entries one network address may submit in an hour.', 'ggaia' ) ),
-		'entry_max_fails'    => array( __( 'Rejected attempts per IP per hour', 'ggaia' ), 'number', __( 'Default 40. How many invalid attempts one address may make before it is refused for an hour.', 'ggaia' ) ),
-		'entry_bytes_mb'     => array( __( 'Upload bytes per IP per hour (MB)', 'ggaia' ), 'number', __( 'Default 120. Total upload size one address may send in an hour. A three-project entry can send three 30 MB PDFs.', 'ggaia' ) ),
 	);
 	?>
 	<div class="wrap">
@@ -214,6 +211,15 @@ function ggaia_settings_page(): void {
 						</td>
 					</tr>
 				<?php endforeach; ?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Submission limits', 'ggaia' ); ?></th>
+						<td>
+							<p>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=ggaia-limits' ) ); ?>"><?php esc_html_e( 'Entries → Submission limits', 'ggaia' ); ?></a>
+							</p>
+							<p class="description"><?php esc_html_e( 'Accepted entries, rejected attempts, and upload volume per network address are edited on that screen.', 'ggaia' ); ?></p>
+						</td>
+					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Payments', 'ggaia' ); ?></th>
 						<td>

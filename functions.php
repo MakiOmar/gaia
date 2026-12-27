@@ -34,6 +34,7 @@ require_once GGAIA_DIR . '/inc/shortcodes.php';
 require_once GGAIA_DIR . '/inc/entry.php';
 require_once GGAIA_DIR . '/inc/mailerlite.php';
 require_once GGAIA_DIR . '/inc/submissions.php';
+require_once GGAIA_DIR . '/inc/limits.php';
 require_once GGAIA_DIR . '/inc/audit.php';
 require_once GGAIA_DIR . '/inc/migrate-strings.php';
 require_once GGAIA_DIR . '/inc/voice-media.php';
