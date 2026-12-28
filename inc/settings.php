@@ -158,7 +158,7 @@ function ggaia_settings_page(): void {
 		'fee_additional'     => array( __( 'Fee: additional project', 'ggaia' ), 'number', '' ),
 		'fee_package'        => array( __( 'Fee: three-project package', 'ggaia' ), 'number', '' ),
 		'fee_feedback'       => array( __( 'Fee: feedback report', 'ggaia' ), 'number', '' ),
-		'contact_email'      => array( __( 'Contact email', 'ggaia' ), 'email', __( 'Contact page and footer.', 'ggaia' ) ),
+		'contact_email'      => array( __( 'Contact email', 'ggaia' ), 'email', __( 'Contact page form, mailto link and footer.', 'ggaia' ) ),
 		'notify_email'       => array( __( 'Entry notifications', 'ggaia' ), 'email', __( 'Where a new entry is announced. Defaults to the address the contact page publishes.', 'ggaia' ) ),
 		'linkedin_url'       => array( __( 'LinkedIn URL', 'ggaia' ), 'url', '' ),
 		'entry_page'         => array( __( 'Entry page path', 'ggaia' ), 'text', __( 'For example /apply-now/.', 'ggaia' ) ),
